@@ -1,0 +1,28 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+*.log
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# test artifacts
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# local tooling
+.netlify/
+.claude/settings.local.json
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
