@@ -1,6 +1,6 @@
 # QA Report
 
-Results measured on the final build in the development container, between 06/12/2026 and 07/12/2026 (UTC). Every figure below comes from a tool run, and the command is given so it can be reproduced. Nothing has been measured on Netlify yet: production checks are listed in §9 as **pending**.
+Results measured on the final build in the development container, between 06/12/2026 and 07/12/2026 (UTC). Every figure below comes from a tool run, and the command is given so it can be reproduced. Checks on the live site at Netlify (07/12/2026) are in §10. What remains unverified is listed in §9.
 
 **Environment:** Linux container, Node.js 22.23.5, npm, Chromium 158.0.8127.88 (Chrome for Testing, used by Playwright 1.63.0 and Lighthouse 13.7.0), axe-core 4.14.1.
 
@@ -12,14 +12,14 @@ Results measured on the final build in the development container, between 06/12/
 | Lint (ESLint) / format (Prettier)       | 0 problems / all files formatted                                                                                                        | Passed                        |
 | Unit tests (Vitest)                     | 15 / 15                                                                                                                                 | Passed                        |
 | Build                                   | 62 HTML files + `sitemap.xml` + `robots.txt`                                                                                            | Passed                        |
-| Built-output tests (Vitest)             | 21 / 21                                                                                                                                 | Passed                        |
+| Built-output tests (Vitest)             | 22 / 22                                                                                                                                 | Passed                        |
 | End-to-end tests (Playwright, Chromium) | 146 / 146; stress run 292 / 292 (2 repeats, 4 workers)                                                                                  | Passed                        |
 | Accessibility (axe, WCAG 2.0–2.2 A/AA)  | 0 violations on 61 pages × 2 themes                                                                                                     | Passed (automated scope only) |
 | CSP violations in the browser           | 0 on all pages, both themes                                                                                                             | Passed                        |
 | Horizontal overflow, 320–2560 px        | 0 pages overflow at any of 10 widths                                                                                                    | Passed                        |
 | Lighthouse (lab, local)                 | Accessibility, Best Practices, SEO: 100 on all 5 combinations. Performance: 100 on 4; home-mobile median 100 over 5 runs (range 99–100) | Passed (lab only)             |
 | `npm audit`                             | 0 vulnerabilities                                                                                                                       | Passed                        |
-| Netlify production behaviour            | Not deployed                                                                                                                            | **Pending**                   |
+| Netlify production behaviour            | Redirects, headers, 404s, caching and SEO URLs as expected. axe: 0 violations from the site, 2 per page inside Netlify's badge (§10)    | Passed; badge issue open      |
 | Firefox, Safari/WebKit, real devices    | Not tested                                                                                                                              | **Pending**                   |
 | Screen reader                           | Not tested                                                                                                                              | **Pending**                   |
 
@@ -154,12 +154,39 @@ Interpretation and limits:
 
 ## 9. Pending verification (requires deployment or other tools)
 
-| Check                                                                       | How                                                                             |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Netlify serves the headers, the 301 root redirect and the localized 404s    | `docs/DEPLOYMENT.md` §6 (`curl` commands)                                       |
-| Netlify registers the `contact` form and delivers submissions/notifications | Real submission in each language, with and without JavaScript                   |
-| `robots.txt` differs between production and deploy previews                 | Open both after deployment                                                      |
-| Firefox, Safari (macOS/iOS), Edge, Android Chrome                           | Manual pass on the key pages, or add Playwright projects for Firefox and WebKit |
-| Screen readers, zoom, reading order                                         | Manual accessibility review (§5)                                                |
-| Social previews (Open Graph image and text per language)                    | The sharing debuggers of the target platforms, after deployment                 |
-| Field Core Web Vitals                                                       | PageSpeed Insights / Search Console, weeks after launch                         |
+| Check                                                    | How                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Netlify delivers `contact` submissions and notifications | Real submission in each language, with and without JavaScript                   |
+| `robots.txt` on a deploy preview is `Disallow: /`        | Open a preview's `robots.txt` once the repository is linked                     |
+| TLS certificate of `www.valorem.systems`                 | Netlify → Domain management → HTTPS, or the browser's certificate viewer        |
+| Firefox, Safari (macOS/iOS), Edge, Android Chrome        | Manual pass on the key pages, or add Playwright projects for Firefox and WebKit |
+| Screen readers, zoom, reading order                      | Manual accessibility review (§5)                                                |
+| Social previews (Open Graph image and text per language) | The sharing debuggers of the target platforms, after deployment                 |
+| Field Core Web Vitals                                    | PageSpeed Insights / Search Console, weeks after launch                         |
+
+## 10. Live site on Netlify
+
+Checked on 07/12/2026 between 14:50 and 15:15 UTC, on production deploy `6b16cb19e86e563ed3f9b402` (published 15:05:10 UTC). Requests went through the development environment's HTTPS proxy, using `curl` and Chromium 158 (Playwright 1.63.0, axe-core 4.14.1).
+
+| Check                                   | Result                                                                                                                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://valorem-systems.netlify.app/*` | 301 to the same path on `https://www.valorem.systems`, query string kept (root, a page, a query string and `robots.txt` tried)                 |
+| `https://valorem.systems/*`             | 301 to the same path on `https://www.valorem.systems`                                                                                          |
+| `http://` requests                      | 301 to `https://`                                                                                                                              |
+| `https://www.valorem.systems/`          | 301 to `/en/`                                                                                                                                  |
+| Security headers on `/en/`              | As in `netlify.toml`: CSP, HSTS `max-age=31536000`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP |
+| Localized 404s                          | 404 with the matching `lang` for unknown paths under `/es/`, `/pt/`, `/en/`; English for other prefixes                                        |
+| `/_astro/` CSS and fonts                | `public, max-age=31536000, immutable`                                                                                                          |
+| SEO URLs                                | Canonical, hreflang, Open Graph, JSON-LD, `robots.txt` and the 54 sitemap URLs use `https://www.valorem.systems`                               |
+| HTML                                    | Identical to the local build, apart from a script that Netlify appends (below)                                                                 |
+| Contact form                            | `contact` registered (10 fields, honeypot on). A POST with the honeypot filled returned the thank-you page and was discarded (0 submissions)   |
+| Browser: 61 pages × 2 themes            | 122 loads: all `200`, correct theme, no console error from the site                                                                            |
+| axe (WCAG 2.0–2.2 A/AA)                 | 0 violations from the site. 244 violations (2 per load) inside Netlify's badge frame: `color-contrast` and `target-size`                       |
+
+**Netlify's "Powered by Netlify" badge.** On the Free plan, Netlify appends `<script async src="/.netlify/scripts/hud?variant=public">` to every page. The script adds an iframe whose content uses an inline style and an inline script. The CSP blocks both, so the badge is never visible. It still has these effects on every page:
+
+- 2 console errors (CSP);
+- invisible keyboard focus stops: in 80 Tab presses, focus entered the hidden frame 5 times, at both 1280 px and 390 px;
+- the 2 axe violations above.
+
+It does not intercept clicks: the frame is clipped to zero size. With that script blocked, no CSP violation remained (7 pages × 2 themes, on the first deploy). Fix: the owner turns the badge off (`docs/LAUNCH-CHECKLIST.md` §4). Weakening the CSP to let it run is not an option (`docs/SECURITY.md` §2).

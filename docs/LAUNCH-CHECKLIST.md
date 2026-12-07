@@ -14,7 +14,7 @@ Everything that must happen before the site goes live, grouped by who acts. Item
 | Registered address                     | Provide, if required by law or wanted                              | `company.address`; legal pages                         |
 | Founding date                          | Provide, if it should be public                                    | `company.foundingDate`                                 |
 | Official social profiles               | Provide real, active URLs only                                     | `company.socialProfiles` (footer + JSON-LD)            |
-| Production domain                      | Confirm                                                            | Netlify domain + `SITE_URL`                            |
+| Production domain                      | ✅ Confirmed: `https://www.valorem.systems`                        | Netlify primary domain + `SITE_URL`                    |
 | Display of contact details on the site | Decide whether email or phone appear on the contact page or footer | A small new component (see `docs/CONTENT-GUIDE.md` §3) |
 
 ## 2. Approvals of preliminary content (Owner)
@@ -43,22 +43,26 @@ These are proposals written by the development team from the master prompt. None
 
 - [ ] **Owner:** authorize the commit and push of this work, then merge it into `main` through a reviewed pull request.
 - [ ] Decide the repository's visibility. Treat it as public until then: no confidential data in commits.
-- [ ] Create the Netlify project from the repository (`docs/DEPLOYMENT.md` §2).
-- [ ] Enable **form detection**, then deploy (or redeploy).
+- ✅ Netlify project `valorem-systems` created (07/12/2026).
+- [ ] Link the Netlify project to the GitHub repository so that every push deploys (`docs/DEPLOYMENT.md` §2). Until then, deploys are uploads.
+- ✅ **Form detection** enabled and the site deployed. The `contact` form is registered (07/12/2026).
 - [ ] Add an **email notification** for the `contact` form.
-- [ ] Connect the **custom domain** and confirm HTTPS.
-- [ ] Set **`SITE_URL`** to the final origin and redeploy.
+- ✅ **Custom domain** connected: `www.valorem.systems` is the primary domain, and `valorem.systems` redirects to it. HTTP redirects to HTTPS (checked 07/12/2026).
+- [ ] Check the certificate details under Domain management → HTTPS. They could not be inspected from the development environment.
+- ✅ **`SITE_URL`** set to `https://www.valorem.systems`, and the site redeployed (07/12/2026).
+- ✅ `valorem-systems.netlify.app` redirects (301) to the production domain (`netlify.toml`).
+- [ ] **Owner decision:** keep the production domain out of search results until the content is approved, or not (`docs/DEPLOYMENT.md` §8).
+- [ ] **Owner decision:** the "Powered by Netlify" badge. On the Free plan, Netlify injects it into every page. The CSP blocks its styles and script, so it stays invisible, but on every page it adds 2 console errors and invisible keyboard focus stops (focus entered it 5 times in 80 Tab presses), and axe reports 2 serious violations inside it (07/12/2026). Turn it off under Project configuration → General → Powered by Netlify badge. If the setting is locked, a paid plan is needed.
 - [ ] **Owner decision:** HSTS `includeSubDomains` / `preload` (`docs/SECURITY.md` §3).
-- [ ] **Owner decision:** avoid indexing of the `*.netlify.app` address before approval (`docs/DEPLOYMENT.md` §8).
 - [ ] Optional: enable GitHub Dependabot alerts.
 
 ## 5. Verification on the live site
 
 Follow `docs/DEPLOYMENT.md` §6, then:
 
-- [ ] Headers, 301 root redirect, localized 404s and asset caching confirmed with `curl`.
+- ✅ Headers, redirects, localized 404s, asset caching and SEO URLs confirmed on `www.valorem.systems` (07/12/2026, `docs/QA-REPORT.md` §10).
 - [ ] One real form submission per language, plus one without JavaScript, received in Netlify and by email. Check the Spam list too.
-- [ ] `robots.txt`: `Allow` in production, `Disallow` on a deploy preview.
+- [ ] `robots.txt` on a deploy preview: `Disallow: /`. Production (`Allow: /`) was confirmed on 07/12/2026.
 - [ ] Manual check on Safari (iOS and macOS), Firefox and Android Chrome. Only Chromium was tested automatically.
 - [ ] Manual accessibility pass: screen reader, 200% zoom and keyboard-only navigation (`docs/QA-REPORT.md` §5).
 - [ ] Social sharing preview in each language.
@@ -76,6 +80,6 @@ Follow `docs/DEPLOYMENT.md` §6, then:
 
 - ✅ Site implemented in three languages: 48 localized pages, 9 article pages and localized 404 pages (`docs/ARCHITECTURE.md` §1).
 - ✅ Security headers and a strict CSP in `netlify.toml`, verified locally in the browser (`docs/QA-REPORT.md`).
-- ✅ Automated tests: 15 unit, 21 built-output and 146 end-to-end, all passing.
+- ✅ Automated tests: 15 unit, 22 built-output and 146 end-to-end, all passing.
 - ✅ Lighthouse lab scores (local, 07/12/2026): Accessibility, Best Practices and SEO 100 on all 5 page × device combinations; Performance 99–100 (home on mobile: median 100 of 5 runs).
 - ✅ Documentation: README, CLAUDE.md and `docs/`.
