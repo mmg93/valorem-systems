@@ -1,0 +1,66 @@
+---
+/**
+ * Section heading: the line-and-node motif, an h2 on the left and an optional
+ * intro offset to the right (stacked below 64rem).
+ */
+interface Props {
+  id: string;
+  title: string;
+  intro?: string | undefined;
+}
+const { id, title, intro } = Astro.props;
+---
+
+<header class="sh">
+  <h2 class="t-h2 sh-title" id={id}>
+    {title}
+  </h2>
+  {intro && <p class="sh-intro">{intro}</p>}
+</header>
+
+<style>
+  .sh {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .sh::before {
+    content: '';
+    display: block;
+    width: 3.25rem;
+    height: 6px;
+    margin-bottom: 0.5rem;
+    background:
+      radial-gradient(circle, var(--c-clarity) 2.5px, transparent 3px) right center / 6px 6px
+        no-repeat,
+      linear-gradient(var(--c-signal-text), var(--c-signal-text)) left center / calc(100% - 6px) 1px
+        no-repeat;
+  }
+  .sh-title {
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  .sh-intro {
+    max-width: 48ch;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--c-text-body);
+  }
+  @media (min-width: 64rem) {
+    .sh {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: end;
+    }
+    .sh::before {
+      grid-column: 1 / -1;
+    }
+    .sh-title {
+      grid-column: 1 / span 7;
+    }
+    .sh-intro {
+      grid-column: 9 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+/** Localized "page not found". Served with HTTP 404 by Netlify (see netlify.toml). Not indexed. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDictionary, pageAlternates, pagePath, type Locale, type PageKey } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const d = t.notFound;
+const links: (PageKey & keyof typeof t.nav)[] = [
+  'home',
+  'services',
+  'solutions',
+  'approach',
+  'insights',
+  'contact',
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={d.meta.title}
+  description={d.meta.description}
+  alternates={pageAlternates('notFound')}
+  current="notFound"
+  noindex
+>
+  <section class="nf guides">
+    <div class="container-site">
+      <p class="nf-code" aria-hidden="true">
+        404
+      </p>
+      <h1 class="t-h1 nf-title">{d.title}</h1>
+      <p class="t-lead nf-text">{d.text}</p>
+      <ul class="nf-links">
+        {links.map((key) => (
+          <li>
+            <a class="link-line" href={pagePath(locale, key)}>
+              {t.nav[key]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+  .nf-code {
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.14em;
+    color: var(--c-complexity);
+  }
+  .nf-title {
+    margin-top: 1rem;
+    max-width: 16ch;
+  }
+  .nf-text {
+    margin-top: 1.5rem;
+  }
+  .nf-links {
+    display: grid;
+    gap: 1rem 2rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .nf-links {
+      grid-template-columns: repeat(3, max-content);
+    }
+  }
+</style>

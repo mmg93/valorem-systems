@@ -1,0 +1,151 @@
+---
+/** "Beyond Software Development": three disciplines converge into one solution (the V). */
+import SectionHead from '../../ui/SectionHead.astro';
+import type { Dictionary } from '../../../i18n';
+
+interface Props {
+  t: Dictionary['home']['value'];
+}
+const { t } = Astro.props;
+---
+
+<section class="section value" aria-labelledby="value-title">
+  <div class="container-site">
+    <SectionHead id="value-title" title={t.title} intro={t.intro} />
+    <ul class="pillars">
+      {t.pillars.map((p) => (
+        <li class="pillar">
+          <h3 class="t-h3">{p.title}</h3>
+          <p class="pillar-text">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+    <svg
+      class="converge"
+      viewBox="0 0 1200 140"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient
+          id="converge-grad"
+          x1="0"
+          y1="0"
+          x2="0"
+          y2="140"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" class="stop-signal"></stop>
+          <stop offset="1" class="stop-clarity"></stop>
+        </linearGradient>
+      </defs>
+      <path d="M200 0C200 80 600 60 600 140M600 0V140M1000 0C1000 80 600 60 600 140"></path>
+    </svg>
+    <p class="converge-label">
+      <span>{t.convergence}</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .pillars {
+    display: grid;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pillar {
+    position: relative;
+    padding: 0 0 2.25rem 1.75rem;
+    border-left: 1px solid var(--c-signal-text);
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem;
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-bg);
+    border: 1px solid var(--c-signal-text);
+  }
+  .pillar-text {
+    margin-top: 0.75rem;
+    max-width: 40ch;
+    color: var(--c-text-body);
+  }
+  .converge {
+    display: none;
+  }
+  .converge-label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    color: var(--c-clarity);
+  }
+  .converge-label::before {
+    content: '';
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-left: -0.4rem;
+    border-radius: 50%;
+    background: var(--c-clarity);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-clarity) 18%, transparent);
+  }
+
+  @media (min-width: 48rem) {
+    .pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* No column gap: column centres sit exactly at 1/6, 1/2 and 5/6, where the strands start. */
+    .pillar {
+      padding: 0 clamp(1rem, 2.5vw, 2.5rem) 2.25rem;
+      border-left: 0;
+      border-bottom: 1px solid var(--c-line-strong);
+    }
+    .pillar:first-child {
+      padding-left: 0;
+    }
+    .pillar:last-child {
+      padding-right: 0;
+    }
+    .pillar::before {
+      top: auto;
+      bottom: -4px;
+      left: calc(50% - 3.5px);
+    }
+    .converge {
+      display: block;
+      width: 100%;
+      height: clamp(5rem, 9vw, 8rem);
+      overflow: visible;
+    }
+    .converge path {
+      fill: none;
+      stroke: url(#converge-grad);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+    .stop-signal {
+      stop-color: var(--c-signal-text);
+    }
+    .stop-clarity {
+      stop-color: var(--c-clarity);
+    }
+    .converge-label {
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: -0.4rem;
+      text-align: center;
+    }
+    .converge-label::before {
+      margin-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+/**
+ * Fallback 404 for paths outside the language folders (Netlify serves /404.html).
+ * Localized 404 pages live at /en/404/, /es/404/ and /pt/404/ (see netlify.toml).
+ */
+import NotFoundPage from '../components/pages/NotFoundPage.astro';
+---
+
+<NotFoundPage locale="en" />

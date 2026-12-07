@@ -1,0 +1,48 @@
+---
+/** Dark/light toggle. Hidden without JavaScript (the dark identity is the default). */
+import { Moon, Sun } from '@lucide/astro';
+
+interface Props {
+  toLight: string;
+  toDark: string;
+}
+const { toLight, toDark } = Astro.props;
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  data-label-light={toLight}
+  data-label-dark={toDark}
+  aria-label={toLight}
+>
+  <Sun class="icon-sun" size={18} stroke-width={1.75} />
+  <Moon class="icon-moon" size={18} stroke-width={1.75} />
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 2px;
+    color: var(--c-text-muted);
+    cursor: pointer;
+    transition: color var(--dur-micro) var(--ease-ui);
+  }
+  .theme-toggle:hover {
+    color: var(--c-text);
+  }
+  .theme-toggle :global(svg) {
+    grid-area: 1 / 1;
+  }
+  :global(html:not(.js)) .theme-toggle {
+    display: none;
+  }
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon),
+  :global([data-theme='light']) .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+</style>

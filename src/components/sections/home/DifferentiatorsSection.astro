@@ -1,0 +1,94 @@
+---
+/** Typographic statement + list. No icons by design. */
+import type { Dictionary } from '../../../i18n';
+
+interface Props {
+  t: Dictionary['home']['differentiators'];
+}
+const { t } = Astro.props;
+---
+
+<section class="section" aria-labelledby="diff-title">
+  <div class="container-site diff">
+    <div class="diff-head">
+      <h2 class="diff-title" id="diff-title">
+        {t.title}
+      </h2>
+      <p class="diff-intro">{t.intro}</p>
+    </div>
+    <ul class="diff-list">
+      {t.items.map((item) => (
+        <li class="diff-item">
+          <h3 class="diff-item-title">{item.title}</h3>
+          <p class="diff-item-text">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .diff {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+  .diff-title {
+    max-width: 18ch;
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+    font-stretch: 116%;
+    text-wrap: balance;
+  }
+  .diff-intro {
+    margin-top: 1.5rem;
+    max-width: 40ch;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--c-text-body);
+  }
+  .diff-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .diff-item {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.375rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .diff-item-title {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .diff-item-text {
+    color: var(--c-text-muted);
+    max-width: 52ch;
+  }
+  @media (min-width: 48rem) {
+    .diff-item {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: var(--col-gap);
+    }
+  }
+  @media (min-width: 64rem) {
+    .diff {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: start;
+    }
+    .diff-head {
+      grid-column: 1 / span 5;
+      position: sticky;
+      top: calc(var(--header-h) + 2.5rem);
+    }
+    .diff-list {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

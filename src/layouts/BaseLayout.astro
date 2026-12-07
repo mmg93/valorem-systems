@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import SeoHead from '../components/layout/SeoHead.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { getDictionary } from '../i18n';
+import { localeMeta, type Locale } from '../i18n/config';
+import type { Alternates, PageKey } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  alternates: Alternates;
+  current?: PageKey | undefined;
+  noindex?: boolean | undefined;
+  ogType?: 'website' | 'article' | undefined;
+  jsonLd?: Record<string, unknown>[] | undefined;
+}
+
+const { locale, title, description, alternates, current, noindex, ogType, jsonLd } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<!doctype html>
+<html lang={localeMeta[locale].lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sets data-theme and the `js` class before first paint (external file: CSP script-src 'self'). -->
+    <script is:inline src="/scripts/theme-init.js"></script>
+    <SeoHead
+      locale={locale}
+      title={title}
+      description={description}
+      alternates={alternates}
+      noindex={noindex}
+      ogType={ogType}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <a class="skip-link sr-only-focusable" href="#main">
+      {t.a11y.skipToContent}
+    </a>
+    <Header locale={locale} alternates={alternates} current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} alternates={alternates} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--c-signal);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

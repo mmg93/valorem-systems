@@ -1,0 +1,18 @@
+---
+/** Technology selection criteria as a typographic matrix. Business requirements lead. */
+import SectionHead from '../../ui/SectionHead.astro';
+import MatrixGrid from '../../ui/MatrixGrid.astro';
+import type { Dictionary } from '../../../i18n';
+
+interface Props {
+  t: Dictionary['home']['philosophy'];
+}
+const { t } = Astro.props;
+---
+
+<section class="section band" aria-labelledby="philosophy-title">
+  <div class="container-site">
+    <SectionHead id="philosophy-title" title={t.title} intro={t.intro} />
+    <MatrixGrid items={t.criteria} numbered leadFirst serif />
+  </div>
+</section>

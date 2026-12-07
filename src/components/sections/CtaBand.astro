@@ -1,0 +1,80 @@
+---
+/** Closing call to action: the line ends at the value node. Reused across pages. */
+interface Props {
+  title: string;
+  text: string;
+  cta: string;
+  href: string;
+  headingId?: string;
+}
+const { title, text, cta, href, headingId = 'cta-title' } = Astro.props;
+---
+
+<section class="cta band" aria-labelledby={headingId}>
+  <div class="container-site cta-inner">
+    <div class="cta-line" aria-hidden="true"></div>
+    <h2 class="t-h1 cta-title" id={headingId}>
+      {title}
+    </h2>
+    <p class="t-lead cta-text">{text}</p>
+    <p class="cta-action">
+      <a class="btn btn-primary" href={href}>
+        {cta}
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+    overflow: clip;
+  }
+  .cta-inner {
+    position: relative;
+  }
+  .cta-line {
+    position: relative;
+    height: 2.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .cta-line::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 1.25rem;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      var(--c-complexity),
+      var(--c-signal-text) 35%,
+      var(--c-signal-text) 75%,
+      var(--c-clarity)
+    );
+  }
+  .cta-line::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 0.4375rem);
+    right: 0.75rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--c-clarity);
+    box-shadow:
+      0 0 0 0.5rem color-mix(in srgb, var(--c-clarity) 16%, transparent),
+      0 0 0 1.125rem color-mix(in srgb, var(--c-clarity) 7%, transparent);
+  }
+  .cta-title {
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .cta-text {
+    margin-top: 1.5rem;
+    max-width: 46ch;
+  }
+  .cta-action {
+    margin-top: 2.25rem;
+  }
+</style>

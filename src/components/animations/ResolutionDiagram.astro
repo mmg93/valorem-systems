@@ -1,0 +1,287 @@
+---
+/**
+ * "From Complexity to Clarity" — the brand's signature diagram.
+ * Fully rendered at build time; reads left→right (or top→bottom on mobile) without JS.
+ * src/scripts/resolution-sequence.ts replays the five stages once on load (motion allowed only).
+ */
+import { buildResolution, viewBoxes, type Orientation } from './resolution';
+
+interface Props {
+  title: string;
+  description: string;
+  stages: { name: string; note: string }[];
+}
+
+const { title, description, stages } = Astro.props;
+const orientations: Orientation[] = ['horizontal', 'vertical'];
+---
+
+<figure class="rl" data-resolution>
+  {orientations.map((o) => {
+    const { w, h } = viewBoxes[o];
+    const id = `rl-${o}`;
+    return (
+      <div class:list={['rl-view', `rl-view--${o}`]}>
+        <svg
+          class="rl-svg"
+          viewBox={`0 0 ${w} ${h}`}
+          role="img"
+          aria-labelledby={`${id}-title ${id}-desc`}
+          focusable="false"
+        >
+          <title id={`${id}-title`}>{title}</title>
+          <desc id={`${id}-desc`}>{description}</desc>
+          <defs>
+            <linearGradient
+              id={`${id}-grad`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2={o === 'horizontal' ? w : 0}
+              y2={o === 'horizontal' ? 0 : h}
+            >
+              <stop offset="0" class="rl-stop-complex" />
+              <stop offset="0.3" class="rl-stop-signal" />
+              <stop offset="0.78" class="rl-stop-signal" />
+              <stop offset="0.95" class="rl-stop-clarity" />
+            </linearGradient>
+          </defs>
+          {buildResolution(o).map((s) => {
+            const Tag = s.tag;
+            const stroke = s.kind === 'seg' ? `url(#${id}-grad)` : undefined;
+            return (
+              <Tag
+                class={s.cls}
+                data-anim={s.kind}
+                data-stage={s.stage}
+                stroke={stroke}
+                {...s.attrs}
+              />
+            );
+          })}
+        </svg>
+        <ol class="rl-axis">
+          {stages.map((stage, i) => (
+            <li class="rl-step" data-stage={i}>
+              <span class="rl-step-name">{stage.name}</span>
+              <span class="rl-step-note">{stage.note}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  })}
+</figure>
+
+<script>
+  import '../../scripts/resolution-sequence';
+</script>
+
+<style>
+  .rl {
+    margin: 0;
+  }
+
+  .rl-view--vertical {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    column-gap: 1rem;
+  }
+  .rl-view--horizontal {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .rl-view--vertical {
+      display: none;
+    }
+    .rl-view--horizontal {
+      display: block;
+    }
+  }
+
+  .rl-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .rl-view--vertical .rl-svg {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    max-height: 34rem;
+  }
+
+  /* Axis: one label per zone, aligned to the five equal fifths of the diagram. */
+  .rl-axis {
+    display: grid;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .rl-view--horizontal .rl-axis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .rl-view--vertical .rl-axis {
+    display: contents;
+  }
+  .rl-view--vertical .rl-step {
+    grid-column: 1;
+    align-self: center;
+    border-right: 1px solid var(--c-line);
+    padding-right: 0.75rem;
+  }
+  .rl-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 0.85rem;
+    position: relative;
+    transition: color var(--dur-ui) var(--ease-ui);
+  }
+  .rl-view--horizontal .rl-step::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--c-line-strong);
+    transition:
+      background-color var(--dur-ui) var(--ease-ui),
+      width var(--dur-reveal) var(--ease-settle);
+  }
+  .rl-step-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    color: var(--c-text);
+  }
+  .rl-step-note {
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+  .rl-step:last-child .rl-step-name {
+    color: var(--c-clarity);
+  }
+  .rl-step.is-current .rl-step-name {
+    color: var(--c-signal-text);
+  }
+  .rl-step:last-child.is-current .rl-step-name {
+    color: var(--c-clarity);
+  }
+  .rl-view--horizontal .rl-step.is-current::before {
+    width: 100%;
+    background: var(--c-signal-text);
+  }
+
+  /* Shapes */
+  .rl-svg :global(*) {
+    vector-effect: non-scaling-stroke;
+  }
+  .rl-svg circle,
+  .rl-svg rect {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .rl-dot--complex {
+    fill: var(--c-complexity);
+  }
+  .rl-dot--sorted {
+    fill: var(--c-text-muted);
+  }
+  .rl-tangle {
+    fill: none;
+    stroke: var(--c-complexity);
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+  .rl-link {
+    fill: none;
+    stroke: var(--c-signal-text);
+    stroke-width: 1;
+    opacity: 0.4;
+  }
+  .rl-hub {
+    fill: var(--c-bg);
+    stroke: var(--c-signal-text);
+    stroke-width: 1.5;
+  }
+  .rl-grid {
+    fill: none;
+    stroke: var(--c-line);
+    stroke-width: 1;
+  }
+  .rl-lane {
+    fill: none;
+    stroke: var(--c-signal-text);
+    stroke-width: 1.25;
+    opacity: 0.7;
+  }
+  .rl-cell {
+    fill: var(--c-bg);
+    stroke: var(--c-signal-text);
+    stroke-width: 1.25;
+  }
+  .rl-module {
+    fill: var(--c-surface);
+    stroke: var(--c-signal-text);
+    stroke-width: 1.25;
+  }
+  .rl-detail {
+    fill: none;
+    stroke: var(--c-line-strong);
+    stroke-width: 1.5;
+  }
+  .rl-seg {
+    fill: none;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .rl-value {
+    fill: var(--c-clarity);
+  }
+  .rl-ring {
+    fill: none;
+    stroke: var(--c-clarity);
+    stroke-width: 1.25;
+    opacity: 0.55;
+  }
+  .rl-halo {
+    fill: none;
+    stroke: var(--c-clarity);
+    stroke-width: 1;
+    opacity: 0.2;
+  }
+  .rl-stop-complex {
+    stop-color: var(--c-complexity);
+  }
+  .rl-stop-signal {
+    stop-color: var(--c-signal-text);
+  }
+  .rl-stop-clarity {
+    stop-color: var(--c-clarity);
+  }
+
+  /* Before the sequence runs, hide animatable shapes (JS + motion allowed only).
+     Failsafe: if the script never runs, shapes appear after 2.5 s. */
+  @keyframes rl-failsafe {
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .rl:not(.is-ready) [data-anim] {
+      opacity: 0;
+      animation: rl-failsafe 1ms 2.5s forwards;
+    }
+    /* Script running, diagram not yet in view. */
+    .rl.is-pending [data-anim] {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import ServiceGlyph from '../ui/ServiceGlyph.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import {
+  getDictionary,
+  pageAlternates,
+  pagePath,
+  serviceIds,
+  servicePath,
+  type Locale,
+} from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const p = t.servicesPage;
+---
+
+<BaseLayout
+  locale={locale}
+  title={p.meta.title}
+  description={p.meta.description}
+  alternates={pageAlternates('services')}
+  current="services"
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'services'))}
+    title={p.title}
+    heading={p.heading}
+    lead={p.intro}
+  />
+
+  <section class="section" aria-label={p.title}>
+    <div class="container-site">
+      <ul class="svc-grid">
+        {serviceIds.map((id) => {
+          const s = t.services[id];
+          return (
+            <li class:list={['svc frame', { 'svc--foundation': id === 'consulting' }]}>
+              {id === 'consulting' && (
+                <p class="t-eyebrow svc-label">{t.home.capabilities.foundation}</p>
+              )}
+              <ServiceGlyph id={id} class="svc-glyph" />
+              <h2 class="svc-name">
+                <a class="card-link" href={servicePath(locale, id)}>
+                  {s.name}
+                </a>
+              </h2>
+              <p class="svc-tagline">{s.tagline}</p>
+              <p class="svc-summary">{s.summary}</p>
+              <span class="link-line svc-more" aria-hidden="true">
+                {t.common.explore}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="start-title">
+    <div class="container-site start">
+      <h2 class="t-h2" id="start-title">
+        {p.startTitle}
+      </h2>
+      <div>
+        <p class="t-lead">{p.startText}</p>
+        <p class="start-link">
+          <a class="link-line" href={pagePath(locale, 'approach')}>
+            {p.startCta}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={t.home.finalCta.title}
+    text={t.home.finalCta.description}
+    cta={t.home.finalCta.cta}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .svc-grid {
+    display: grid;
+    gap: var(--col-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .svc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--c-surface);
+    transition: border-color var(--dur-micro) var(--ease-ui);
+  }
+  .svc:hover,
+  .svc:focus-within {
+    border-color: var(--c-signal-text);
+  }
+  .svc--foundation {
+    --tick: var(--c-signal-text);
+    border-color: color-mix(in srgb, var(--c-signal-text) 55%, transparent);
+  }
+  .svc-label {
+    margin-bottom: 1.25rem;
+  }
+  .svc :global(.svc-glyph) {
+    width: 2rem;
+    height: 2rem;
+    color: var(--c-signal-text);
+  }
+  .svc-name {
+    margin-top: 1.25rem;
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    line-height: 1.15;
+    font-weight: 560;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+  }
+  .svc-tagline {
+    margin-top: 0.5rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--c-clarity);
+  }
+  .svc-summary {
+    margin-top: 0.875rem;
+    max-width: 52ch;
+    color: var(--c-text-muted);
+  }
+  .svc-more {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  .start {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .start-link {
+    margin-top: 2rem;
+  }
+  @media (min-width: 48rem) {
+    .svc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .svc--foundation {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .start {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+    .start > :first-child {
+      grid-column: 1 / span 5;
+    }
+    .start > :last-child {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

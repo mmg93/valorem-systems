@@ -1,0 +1,186 @@
+---
+import Logo from '../ui/Logo.astro';
+import { getDictionary } from '../../i18n';
+import { locales, localeMeta, type Locale } from '../../i18n/config';
+import { pagePath, servicePath, serviceIds, type Alternates } from '../../i18n/routes';
+import { company } from '../../config/site';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+const { locale, alternates } = Astro.props;
+const t = getDictionary(locale);
+const year = new Date().getFullYear();
+
+const navigation = [
+  { href: pagePath(locale, 'home'), label: t.nav.home },
+  { href: pagePath(locale, 'about'), label: t.nav.about },
+  { href: pagePath(locale, 'services'), label: t.nav.services },
+  { href: pagePath(locale, 'approach'), label: t.nav.approach },
+  { href: pagePath(locale, 'solutions'), label: t.nav.solutions },
+  { href: pagePath(locale, 'insights'), label: t.nav.insights },
+  { href: pagePath(locale, 'contact'), label: t.nav.contact },
+];
+---
+
+<footer class="site-footer">
+  <div class="container-site footer-grid grid-12">
+    <div class="footer-brand">
+      <Logo />
+      <p class="footer-desc">{t.footer.description}</p>
+      <p class="footer-slogan">
+        {t.home.hero.titleLine1} {t.home.hero.titleLine2}
+      </p>
+      {company.socialProfiles.length > 0 && (
+        <ul class="footer-list footer-social">
+          {company.socialProfiles.map((p) => (
+            <li>
+              <a href={p.url} rel="noopener noreferrer">
+                {p.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    <nav class="footer-col" aria-label={t.a11y.footerNavigation}>
+      <h2 class="footer-title">{t.footer.navigationTitle}</h2>
+      <ul class="footer-list">
+        {navigation.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="footer-col footer-col--wide">
+      <h2 class="footer-title">{t.footer.businessLinesTitle}</h2>
+      <ul class="footer-list">
+        {serviceIds.map((id) => (
+          <li>
+            <a href={servicePath(locale, id)}>{t.services[id].name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-title">{t.footer.languagesTitle}</h2>
+      <ul class="footer-list">
+        {locales.map((l) => (
+          <li>
+            <a
+              href={alternates[l]}
+              hreflang={localeMeta[l].lang}
+              lang={localeMeta[l].lang}
+              aria-current={l === locale ? 'true' : undefined}
+            >
+              {localeMeta[l].label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <h2 class="footer-title footer-title--spaced">{t.footer.legalTitle}</h2>
+      <ul class="footer-list">
+        <li>
+          <a href={pagePath(locale, 'privacy')}>{t.footer.privacy}</a>
+        </li>
+        <li>
+          <a href={pagePath(locale, 'terms')}>{t.footer.terms}</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container-site">
+    <p class="footer-bottom">
+      © {year} {company.name}. {t.footer.rights}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--c-midnight);
+    border-top: 1px solid var(--c-line);
+    padding-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .footer-grid {
+    row-gap: 2.5rem;
+  }
+  .footer-brand,
+  .footer-col {
+    grid-column: 1 / -1;
+  }
+  .footer-desc {
+    margin-top: 1.5rem;
+    max-width: 36ch;
+    color: var(--c-text-muted);
+    font-size: 0.9375rem;
+  }
+  .footer-slogan {
+    margin-top: 1rem;
+    font-weight: 600;
+    font-stretch: 118%;
+    color: var(--c-text);
+  }
+  .footer-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0.01em;
+    color: var(--c-text-muted);
+    margin-bottom: 0.85rem;
+  }
+  .footer-title--spaced {
+    margin-top: 2rem;
+  }
+  .footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .footer-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-size: 0.9375rem;
+    color: var(--c-text-body);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-ui);
+  }
+  .footer-list a:hover,
+  .footer-list a[aria-current='true'] {
+    color: var(--c-text);
+  }
+  .footer-list a:hover {
+    text-decoration: underline;
+  }
+  .footer-bottom {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .footer-col {
+      grid-column: span 6;
+    }
+  }
+  @media (min-width: 64rem) {
+    .footer-brand {
+      grid-column: 1 / span 4;
+    }
+    .footer-col {
+      grid-column: span 2;
+    }
+    .footer-col--wide {
+      grid-column: span 4;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+/** Header block for inner pages: breadcrumbs, title, optional heading and serif lead. */
+import Breadcrumbs from './Breadcrumbs.astro';
+
+interface Props {
+  crumbsLabel: string;
+  crumbs: { name: string; path: string }[];
+  title: string;
+  /** Larger statement under the title (optional). When present, `title` becomes a small label. */
+  heading?: string | undefined;
+  lead?: string | undefined;
+}
+const { crumbsLabel, crumbs, title, heading, lead } = Astro.props;
+---
+
+<header class="page-header guides">
+  <div class="container-site">
+    <Breadcrumbs label={crumbsLabel} items={crumbs} />
+    {heading ? (
+      <>
+        <p class="page-kicker">{title}</p>
+        <h1 class="t-h1 page-title">{heading}</h1>
+      </>
+    ) : (
+      <h1 class="t-h1 page-title">{title}</h1>
+    )}
+    {lead && <p class="t-lead page-lead">{lead}</p>}
+    <slot />
+    <div class="page-rule" aria-hidden="true"></div>
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: clamp(2.5rem, 6vw, 5rem) 0;
+  }
+  .page-kicker {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    font-stretch: 110%;
+    color: var(--c-signal-text);
+  }
+  .page-title {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    max-width: 18ch;
+  }
+  .page-kicker + .page-title {
+    margin-top: 0.75rem;
+  }
+  .page-lead {
+    margin-top: 1.5rem;
+  }
+  .page-rule {
+    margin-top: clamp(2.5rem, 6vw, 4.5rem);
+    height: 9px;
+    width: min(100%, 44rem);
+    background:
+      radial-gradient(circle at calc(100% - 4.5px) 50%, var(--c-clarity) 4px, transparent 4.5px),
+      linear-gradient(to right, var(--c-complexity), var(--c-signal-text) 55%, var(--c-clarity))
+        left center / calc(100% - 9px) 1px no-repeat;
+    transform-origin: left center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-rule {
+      animation: rule-draw var(--dur-narrative) var(--ease-settle) both 120ms;
+    }
+  }
+  @keyframes rule-draw {
+    from {
+      transform: scaleX(0.04);
+      opacity: 0;
+    }
+  }
+</style>

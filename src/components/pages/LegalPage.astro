@@ -1,0 +1,142 @@
+---
+/** Privacy Policy and Terms of Use — drafts pending legal review (banner always shown). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import { getDictionary, localeMeta, pageAlternates, pagePath, type Locale } from '../../i18n';
+import { crumbs } from '../../utils/crumbs';
+import { legalLastUpdated } from '../../config/site';
+
+interface Props {
+  locale: Locale;
+  kind: 'privacy' | 'terms';
+}
+const { locale, kind } = Astro.props;
+const t = getDictionary(locale);
+const d = t.legal[kind];
+const updated = new Date(`${legalLastUpdated}T00:00:00Z`);
+const updatedLabel = new Intl.DateTimeFormat(localeMeta[locale].lang, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(updated);
+const sections = d.sections.map((s, i) => ({ ...s, id: `section-${i + 1}` }));
+---
+
+<BaseLayout
+  locale={locale}
+  title={d.meta.title}
+  description={d.meta.description}
+  alternates={pageAlternates(kind)}
+  current={kind}
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, { name: d.title, path: pagePath(locale, kind) })}
+    title={d.title}
+  >
+    <p class="updated">
+      {t.legal.lastUpdated}: <time datetime={legalLastUpdated}>{updatedLabel}</time>
+    </p>
+  </PageHeader>
+
+  <div class="section">
+    <div class="container-site legal">
+      <nav class="toc" aria-labelledby="toc-title">
+        <h2 class="toc-title" id="toc-title">
+          {t.common.onThisPage}
+        </h2>
+        <ol class="toc-list">
+          {sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>{s.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="legal-body">
+        <p class="draft" role="note">
+          {t.legal.draftNotice}
+        </p>
+        <div class="prose-vs">
+          {sections.map((s) => (
+            <section aria-labelledby={s.id} class="legal-section">
+              <h2 id={s.id}>{s.title}</h2>
+              {s.paragraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .updated {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+  .legal {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .toc-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: 0.04em;
+    color: var(--c-text-muted);
+  }
+  .toc-list {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--c-line);
+  }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-left: 1rem;
+    color: var(--c-text-muted);
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  .toc-list a:hover {
+    color: var(--c-text);
+  }
+  .draft {
+    margin-bottom: 2.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--c-complexity);
+    border-left-width: 3px;
+    background: var(--c-surface);
+    font-size: 0.9375rem;
+    color: var(--c-text-body);
+  }
+  .legal-section {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .legal-section h2 {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .prose-vs > .legal-section + .legal-section {
+    margin-top: 2.25rem;
+  }
+  @media (min-width: 64rem) {
+    .legal {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: start;
+    }
+    .toc {
+      grid-column: 1 / span 3;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+    .legal-body {
+      grid-column: 5 / -1;
+    }
+  }
+</style>

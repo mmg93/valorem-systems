@@ -1,0 +1,102 @@
+---
+/** Editorial list of articles (homepage and insights index). */
+import { articlePath, format, localeMeta, type Dictionary, type Locale } from '../../i18n';
+import { readingMinutes, type Article } from '../../utils/insights';
+
+interface Props {
+  locale: Locale;
+  articles: Article[];
+  categories: Dictionary['insights']['categories'];
+  minutesRead: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { locale, articles, categories, minutesRead, headingLevel = 'h3' } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat(localeMeta[locale].lang, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+const Heading = headingLevel;
+---
+
+<ul class="articles">
+  {articles.map((a) => (
+    <li class="article">
+      <p class="article-meta">
+        <time datetime={a.data.publishedAt.toISOString().slice(0, 10)}>
+          {dateFormat.format(a.data.publishedAt)}
+        </time>
+        <span class="article-category">{categories[a.data.category]}</span>
+      </p>
+      <div class="article-main">
+        <Heading class="article-title">
+          <a class="card-link" href={articlePath(locale, a.data.slug)}>
+            {a.data.title}
+          </a>
+        </Heading>
+        <p class="article-desc">{a.data.description}</p>
+      </div>
+      <p class="article-time">{format(minutesRead, { minutes: readingMinutes(a.body) })}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .articles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-line-strong);
+  }
+  .article {
+    position: relative;
+    display: grid;
+    gap: 0.625rem;
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+  .article-category {
+    color: var(--c-signal-text);
+    font-weight: 600;
+  }
+  .article-title {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+    line-height: 1.2;
+    font-weight: 560;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    transition: color var(--dur-micro) var(--ease-ui);
+  }
+  .article:hover .article-title {
+    color: var(--c-signal-text);
+  }
+  .article-desc {
+    margin-top: 0.625rem;
+    max-width: 62ch;
+    color: var(--c-text-muted);
+  }
+  .article-time {
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+  @media (min-width: 64rem) {
+    .article {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr);
+      column-gap: var(--col-gap);
+      padding: 2rem 0;
+    }
+    .article-meta {
+      flex-direction: column;
+    }
+    .article-time {
+      text-align: right;
+    }
+  }
+</style>

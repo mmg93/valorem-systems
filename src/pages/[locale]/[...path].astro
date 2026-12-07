@@ -1,0 +1,84 @@
+---
+/**
+ * Single route for every localized page. URLs come from the typed slug map in
+ * src/i18n/routes.ts, so each page type has one component and three URLs.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import { locales, type Locale } from '../../i18n/config';
+import {
+  pageSlugs,
+  serviceIds,
+  serviceSlugs,
+  type PageKey,
+  type ServiceId,
+} from '../../i18n/routes';
+import type { Article } from '../../utils/insights';
+
+import HomePage from '../../components/pages/HomePage.astro';
+import AboutPage from '../../components/pages/AboutPage.astro';
+import ServicesPage from '../../components/pages/ServicesPage.astro';
+import ServicePage from '../../components/pages/ServicePage.astro';
+import ApproachPage from '../../components/pages/ApproachPage.astro';
+import SolutionsPage from '../../components/pages/SolutionsPage.astro';
+import InsightsPage from '../../components/pages/InsightsPage.astro';
+import ArticlePage from '../../components/pages/ArticlePage.astro';
+import ContactPage from '../../components/pages/ContactPage.astro';
+import LegalPage from '../../components/pages/LegalPage.astro';
+import ThankYouPage from '../../components/pages/ThankYouPage.astro';
+import NotFoundPage from '../../components/pages/NotFoundPage.astro';
+
+type RouteProps =
+  | { view: 'page'; key: PageKey }
+  | { view: 'service'; id: ServiceId }
+  | { view: 'article'; article: Article };
+
+export const getStaticPaths = (async () => {
+  const articles = await getCollection('insights');
+  return locales.flatMap((locale) => [
+    ...(Object.keys(pageSlugs) as PageKey[]).map((key) => ({
+      params: { locale, path: pageSlugs[key][locale] || undefined },
+      props: { view: 'page', key } as RouteProps,
+    })),
+    ...serviceIds.map((id) => ({
+      params: { locale, path: `${pageSlugs.services[locale]}/${serviceSlugs[id][locale]}` },
+      props: { view: 'service', id } as RouteProps,
+    })),
+    ...articles
+      .filter((a) => a.data.locale === locale)
+      .map((article) => ({
+        params: { locale, path: `${pageSlugs.insights[locale]}/${article.data.slug}` },
+        props: { view: 'article', article } as RouteProps,
+      })),
+  ]);
+}) satisfies GetStaticPaths;
+
+const locale = Astro.params.locale as Locale;
+const route = Astro.props as RouteProps;
+---
+
+{route.view === 'service' ? (
+  <ServicePage locale={locale} id={route.id} />
+) : route.view === 'article' ? (
+  <ArticlePage locale={locale} article={route.article} />
+) : route.key === 'home' ? (
+  <HomePage locale={locale} />
+) : route.key === 'about' ? (
+  <AboutPage locale={locale} />
+) : route.key === 'services' ? (
+  <ServicesPage locale={locale} />
+) : route.key === 'approach' ? (
+  <ApproachPage locale={locale} />
+) : route.key === 'solutions' ? (
+  <SolutionsPage locale={locale} />
+) : route.key === 'insights' ? (
+  <InsightsPage locale={locale} />
+) : route.key === 'contact' ? (
+  <ContactPage locale={locale} />
+) : route.key === 'privacy' || route.key === 'terms' ? (
+  <LegalPage locale={locale} kind={route.key} />
+) : route.key === 'thankYou' ? (
+  <ThankYouPage locale={locale} />
+) : (
+  <NotFoundPage locale={locale} />
+)}

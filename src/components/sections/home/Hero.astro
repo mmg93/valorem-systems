@@ -1,0 +1,80 @@
+---
+import ResolutionDiagram from '../../animations/ResolutionDiagram.astro';
+import type { Dictionary } from '../../../i18n';
+
+interface Props {
+  t: Dictionary['home']['hero'];
+  contactHref: string;
+}
+const { t, contactHref } = Astro.props;
+---
+
+<section class="hero guides" aria-labelledby="hero-title">
+  <div class="container-site">
+    <div class="hero-copy">
+      <p class="t-eyebrow">{t.eyebrow}</p>
+      <h1 id="hero-title" class="t-display hero-title">
+        <span>{t.titleLine1}</span>
+        <span>{t.titleLine2}</span>
+      </h1>
+      <div class="hero-row">
+        <p class="t-lead hero-lead">{t.description}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={contactHref}>
+            {t.primaryCta}
+          </a>
+          <a class="link-line" href="#capabilities">
+            {t.secondaryCta}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <ResolutionDiagram
+        title={t.diagramTitle}
+        description={t.diagramDescription}
+        stages={t.stages}
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(1.5rem, 3vw, 2.5rem);
+    overflow: clip;
+  }
+  .hero-title {
+    margin-top: 1.5rem;
+  }
+  .hero-title span {
+    display: block;
+  }
+  .hero-row {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero-lead {
+    max-width: 52ch;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2rem;
+  }
+  .hero-visual {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+  @media (min-width: 64rem) {
+    .hero-row {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      column-gap: var(--col-gap);
+    }
+    .hero-actions {
+      justify-content: flex-end;
+    }
+  }
+</style>

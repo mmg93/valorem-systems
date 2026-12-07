@@ -1,0 +1,39 @@
+---
+import SectionHead from '../../ui/SectionHead.astro';
+import ArticleList from '../../insights/ArticleList.astro';
+import type { Dictionary, Locale } from '../../../i18n';
+import type { Article } from '../../../utils/insights';
+
+interface Props {
+  locale: Locale;
+  t: Dictionary['home']['insights'];
+  articles: Article[];
+  categories: Dictionary['insights']['categories'];
+  minutesRead: string;
+  insightsHref: string;
+}
+const { locale, t, articles, categories, minutesRead, insightsHref } = Astro.props;
+---
+
+<section class="section" aria-labelledby="insights-title">
+  <div class="container-site">
+    <SectionHead id="insights-title" title={t.title} intro={t.intro} />
+    <ArticleList
+      locale={locale}
+      articles={articles}
+      categories={categories}
+      minutesRead={minutesRead}
+    />
+    <p class="insights-cta">
+      <a class="link-line" href={insightsHref}>
+        {t.cta}
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .insights-cta {
+    margin-top: 2.5rem;
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+/** Links to the equivalent page in each language. No flags, no geo-redirects. */
+import { locales, localeMeta, type Locale } from '../../i18n/config';
+import type { Alternates } from '../../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+  label: string;
+}
+const { locale, alternates, label } = Astro.props;
+---
+
+<nav class="lang" aria-label={label}>
+  <ul>
+    {locales.map((l) => (
+      <li>
+        <a
+          href={alternates[l]}
+          hreflang={localeMeta[l].lang}
+          lang={localeMeta[l].lang}
+          aria-current={l === locale ? 'true' : undefined}
+        >
+          {localeMeta[l].label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .lang ul {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lang li + li {
+    border-left: 1px solid var(--c-line-strong);
+  }
+  .lang a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding-inline: 0.65rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--c-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-ui);
+  }
+  .lang li:first-child a {
+    padding-left: 0;
+  }
+  .lang a:hover {
+    color: var(--c-text);
+  }
+  .lang a[aria-current='true'] {
+    color: var(--c-text);
+    font-weight: 620;
+  }
+</style>

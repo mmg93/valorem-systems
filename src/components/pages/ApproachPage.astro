@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import ItemGrid from '../ui/ItemGrid.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import { getDictionary, pageAlternates, pagePath, type Locale } from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const a = t.approach;
+const m = t.methodology;
+---
+
+<BaseLayout
+  locale={locale}
+  title={a.meta.title}
+  description={a.meta.description}
+  alternates={pageAlternates('approach')}
+  current="approach"
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'approach'))}
+    title={a.title}
+    heading={a.heading}
+    lead={a.intro}
+  />
+
+  <section class="section" aria-label={a.heading}>
+    <div class="container-site">
+      <ol class="stages">
+        {m.steps.map((step, i) => (
+          <li class="stage">
+            <div class="stage-head">
+              <span class="stage-index" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h2 class="stage-name">{step.name}</h2>
+            </div>
+            <div class="stage-body">
+              <p class="stage-summary">{step.summary}</p>
+              <div class="stage-cols">
+                <div>
+                  <h3 class="stage-label">{m.activitiesLabel}</h3>
+                  <ul class="stage-list">
+                    {step.activities.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="stage-label">{m.outputsLabel}</h3>
+                  <ul class="stage-list">
+                    {step.outputs.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="stage-label">{m.benefitLabel}</h3>
+                  <p class="stage-benefit">{step.benefit}</p>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="principles-title">
+    <div class="container-site">
+      <SectionHead id="principles-title" title={a.principles.title} />
+      <ItemGrid items={a.principles.items} tone="signal" columns={3} />
+    </div>
+  </section>
+
+  <CtaBand
+    title={a.cta.title}
+    text={a.cta.text}
+    cta={a.cta.button}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .stages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    padding: 0 0 clamp(2.5rem, 5vw, 4rem) 2rem;
+    border-left: 1px solid var(--c-signal-text);
+  }
+  .stage:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    top: 0.45rem;
+    left: -6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid var(--c-signal-text);
+    background: var(--section-bg);
+  }
+  .stage:last-child::before {
+    background: var(--c-clarity);
+    border-color: var(--c-clarity);
+  }
+  .stage-index {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: var(--c-signal-text);
+  }
+  .stage-name {
+    margin-top: 0.25rem;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    line-height: 1.05;
+    font-weight: 560;
+    font-stretch: 116%;
+    letter-spacing: -0.02em;
+  }
+  .stage-summary {
+    max-width: 52ch;
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: var(--c-text-body);
+  }
+  .stage-cols {
+    display: grid;
+    gap: 1.5rem var(--col-gap);
+    margin-top: 1.75rem;
+  }
+  .stage-label {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--c-line);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: 0.04em;
+    color: var(--c-text-muted);
+  }
+  .stage-list {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stage-list li {
+    position: relative;
+    padding-left: 1rem;
+    color: var(--c-text-body);
+  }
+  .stage-list li + li {
+    margin-top: 0.375rem;
+  }
+  .stage-list li::before {
+    content: '';
+    position: absolute;
+    top: 0.7em;
+    left: 0;
+    width: 0.375rem;
+    height: 1px;
+    background: var(--c-signal-text);
+  }
+  .stage-benefit {
+    margin-top: 0.75rem;
+    color: var(--c-clarity);
+  }
+  @media (min-width: 48rem) {
+    .stage-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .stage {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      padding-left: 2.5rem;
+    }
+    .stage-head {
+      grid-column: 1 / span 4;
+    }
+    .stage-body {
+      grid-column: 5 / -1;
+    }
+  }
+</style>

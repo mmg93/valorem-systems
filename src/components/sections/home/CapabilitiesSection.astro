@@ -1,0 +1,211 @@
+---
+/**
+ * Capabilities as an architecture diagram: consulting is the foundation module,
+ * connected by a spine to the five engineering business lines.
+ */
+import SectionHead from '../../ui/SectionHead.astro';
+import ServiceGlyph from '../../ui/ServiceGlyph.astro';
+import { servicePath, serviceIds, type Dictionary, type Locale } from '../../../i18n';
+
+interface Props {
+  locale: Locale;
+  t: Dictionary['home']['capabilities'];
+  services: Dictionary['services'];
+  exploreLabel: string;
+}
+const { locale, t, services, exploreLabel } = Astro.props;
+const foundation = services.consulting;
+const modules = serviceIds.filter((id) => id !== 'consulting');
+---
+
+<section class="section band" id="capabilities" aria-labelledby="capabilities-title">
+  <div class="container-site">
+    <SectionHead id="capabilities-title" title={t.title} intro={t.intro} />
+    <div class="caps">
+      <div class="caps-foundation frame">
+        <p class="t-eyebrow">{t.foundation}</p>
+        <ServiceGlyph id="consulting" class="caps-glyph" />
+        <h3 class="t-h3 caps-name">
+          <a class="card-link" href={servicePath(locale, 'consulting')}>
+            {foundation.name}
+          </a>
+        </h3>
+        <p class="caps-tagline">{foundation.tagline}</p>
+        <p class="caps-summary">{foundation.summary}</p>
+        <span class="link-line caps-more" aria-hidden="true">
+          {exploreLabel}
+        </span>
+      </div>
+      <ul class="caps-modules">
+        {modules.map((id) => (
+          <li class="caps-item">
+            <div class="caps-card">
+              <ServiceGlyph id={id} class="caps-glyph" />
+              <div>
+                <h3 class="caps-card-name">
+                  <a class="card-link" href={servicePath(locale, id)}>
+                    {services[id].name}
+                  </a>
+                </h3>
+                <p class="caps-card-summary">{services[id].summary}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .caps {
+    --spine-x: 0.45rem;
+    --branch: 1.5rem;
+  }
+  .caps-foundation {
+    position: relative;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    background: var(--c-surface);
+    border-color: color-mix(in srgb, var(--c-signal-text) 55%, transparent);
+    --tick: var(--c-signal-text);
+  }
+  .caps-foundation :global(.caps-glyph) {
+    display: block;
+    margin-top: 1.75rem;
+    width: 2rem;
+    height: 2rem;
+    color: var(--c-signal-text);
+  }
+  .caps-name {
+    margin-top: 1rem;
+  }
+  .caps-tagline {
+    margin-top: 0.5rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.125rem;
+    color: var(--c-clarity);
+  }
+  .caps-summary {
+    margin-top: 1rem;
+    color: var(--c-text-body);
+    max-width: 44ch;
+  }
+  .caps-more {
+    margin-top: 1.5rem;
+  }
+
+  /* The connector from the foundation down to the spine (mobile) */
+  .caps-foundation::after {
+    content: '';
+    position: absolute;
+    left: var(--spine-x);
+    bottom: calc(-1 * var(--branch) - 1px);
+    width: 1px;
+    height: var(--branch);
+    background: var(--c-signal-text);
+  }
+
+  .caps-modules {
+    list-style: none;
+    margin: var(--branch) 0 0;
+    padding: 0;
+  }
+  .caps-item {
+    position: relative;
+    padding: 0.375rem 0 0.375rem calc(var(--spine-x) + var(--branch));
+  }
+  /* Spine segment */
+  .caps-item::before {
+    content: '';
+    position: absolute;
+    left: var(--spine-x);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--c-signal-text);
+  }
+  .caps-item:last-child::before {
+    bottom: 50%;
+  }
+  /* Branch */
+  .caps-item::after {
+    content: '';
+    position: absolute;
+    left: var(--spine-x);
+    top: 50%;
+    width: var(--branch);
+    height: 1px;
+    background: var(--c-line-strong);
+    transition: background-color var(--dur-micro) var(--ease-ui);
+  }
+  .caps-card {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    transition: border-color var(--dur-micro) var(--ease-ui);
+  }
+  .caps-card :global(.caps-glyph) {
+    margin-top: 0.1rem;
+    color: var(--c-signal-text);
+  }
+  .caps-card-name {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .caps-card-summary {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--c-text-muted);
+  }
+  .caps-item:hover .caps-card,
+  .caps-item:focus-within .caps-card {
+    border-color: var(--c-signal-text);
+  }
+  .caps-item:hover::after,
+  .caps-item:focus-within::after {
+    background: var(--c-signal-text);
+  }
+  .caps-foundation:hover .caps-more::after {
+    transform: translateX(0.25rem);
+  }
+
+  @media (min-width: 64rem) {
+    .caps {
+      --branch: 2.25rem;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: calc(2 * var(--branch));
+      align-items: center;
+    }
+    /* Foundation → spine, horizontally */
+    .caps-foundation::after {
+      left: auto;
+      right: calc(-1 * var(--branch) - 1px);
+      top: 50%;
+      bottom: auto;
+      width: var(--branch);
+      height: 1px;
+    }
+    .caps-modules {
+      margin: 0;
+    }
+    .caps-item {
+      padding-left: 0;
+    }
+    .caps-item::before {
+      left: calc(-1 * var(--branch));
+    }
+    .caps-item:first-child::before {
+      top: 50%;
+    }
+    .caps-item::after {
+      left: calc(-1 * var(--branch));
+    }
+  }
+</style>

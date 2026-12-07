@@ -1,0 +1,8 @@
+---
+/**
+ * Root URL → default locale. In static output Astro emits a meta-refresh page;
+ * netlify.toml performs the same redirect at the edge with a 301.
+ * No geo/language detection: the visitor chooses the language.
+ */
+return Astro.redirect('/en/', 301);
+---

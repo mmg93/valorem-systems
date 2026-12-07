@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import MatrixGrid from '../ui/MatrixGrid.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import { getDictionary, pageAlternates, pagePath, type Locale } from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+import { organization } from '../../utils/structured-data';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const a = t.about;
+---
+
+<BaseLayout
+  locale={locale}
+  title={a.meta.title}
+  description={a.meta.description}
+  alternates={pageAlternates('about')}
+  current="about"
+  jsonLd={[organization(Astro.site!, t.meta.defaultDescription)]}
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'about'))}
+    title={a.title}
+    heading={a.statement}
+    lead={a.intro}
+  />
+
+  <section class="section" aria-labelledby="who-title">
+    <div class="container-site split">
+      <h2 class="t-h2 split-head" id="who-title">
+        {a.whoWeAre.title}
+      </h2>
+      <div class="split-body prose-vs">
+        {a.whoWeAre.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="purpose-title">
+    <div class="container-site split">
+      <h2 class="t-h2 split-head" id="purpose-title">
+        {a.purpose.title}
+      </h2>
+      <p class="split-body statement">{a.purpose.text}</p>
+    </div>
+    <div class="container-site split split--spaced">
+      <h2 class="t-h2 split-head" id="philosophy-title">
+        {a.philosophy.title}
+      </h2>
+      <div class="split-body">
+        <p class="statement statement--accent">{a.philosophy.paragraphs[0]}</p>
+        {a.philosophy.paragraphs.slice(1).map((p) => (
+          <p class="split-text">{p}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label={`${a.mission.title} · ${a.vision.title}`}>
+    <div class="container-site mv">
+      {[a.mission, a.vision].map((block) => (
+        <div class="mv-block frame">
+          <h2 class="t-eyebrow">{block.title}</h2>
+          <p class="mv-text">{block.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="values-title">
+    <div class="container-site">
+      <h2 class="t-h2 values-title" id="values-title">
+        {a.values.title}
+      </h2>
+      <MatrixGrid items={a.values.items} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="approach-title">
+    <div class="container-site split">
+      <h2 class="t-h2 split-head" id="approach-title">
+        {a.approach.title}
+      </h2>
+      <div class="split-body">
+        <p class="t-lead">{a.approach.text}</p>
+        <p class="split-link">
+          <a class="link-line" href={pagePath(locale, 'approach')}>
+            {a.approach.cta}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title={t.home.finalCta.title}
+    text={t.home.finalCta.description}
+    cta={t.home.finalCta.cta}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .split {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .split--spaced {
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .split-head {
+    max-width: 14ch;
+  }
+  .split-text {
+    margin-top: 1.25rem;
+    max-width: 60ch;
+    color: var(--c-text-body);
+  }
+  .split-link {
+    margin-top: 2rem;
+  }
+  .statement {
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
+    line-height: 1.35;
+    font-weight: 380;
+    color: var(--c-text);
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+  .statement--accent {
+    color: var(--c-clarity);
+  }
+  .mv {
+    display: grid;
+    gap: var(--col-gap);
+  }
+  .mv-block {
+    padding: clamp(1.75rem, 4vw, 3rem);
+  }
+  .mv-text {
+    margin-top: 1.25rem;
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
+    line-height: 1.25;
+    font-weight: 500;
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .values-title {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 48rem) {
+    .mv {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .split {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+    .split-head {
+      grid-column: 1 / span 4;
+    }
+    .split-body {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

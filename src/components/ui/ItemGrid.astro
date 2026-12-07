@@ -1,0 +1,90 @@
+---
+/**
+ * Grid of titled items with a state marker. Tone follows the brand semantics:
+ * complexity (challenges), signal (capabilities, steps), clarity (benefits, value).
+ */
+interface Props {
+  items: { title: string; text: string }[];
+  tone?: 'complexity' | 'signal' | 'clarity';
+  columns?: 2 | 3 | 4;
+}
+const { items, tone = 'signal', columns = 2 } = Astro.props;
+---
+
+<ul class:list={['items', `items--${tone}`, `items--cols-${columns}`]}>
+  {items.map((item) => (
+    <li class="item">
+      <h3 class="item-title">{item.title}</h3>
+      <p class="item-text">{item.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .items {
+    --tone: var(--c-signal-text);
+    display: grid;
+    gap: 2rem var(--col-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .items--complexity {
+    --tone: var(--c-complexity);
+  }
+  .items--clarity {
+    --tone: var(--c-clarity);
+  }
+  .item {
+    position: relative;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .item::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 2rem;
+    height: 1px;
+    background: var(--tone);
+  }
+  .item::after {
+    content: '';
+    position: absolute;
+    top: -3.5px;
+    left: 2rem;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  .items--complexity .item::after {
+    border-radius: 0;
+    transform: rotate(45deg);
+  }
+  .item-title {
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .item-text {
+    margin-top: 0.5rem;
+    max-width: 48ch;
+    color: var(--c-text-muted);
+  }
+  @media (min-width: 40rem) {
+    .items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .items--cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .items--cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

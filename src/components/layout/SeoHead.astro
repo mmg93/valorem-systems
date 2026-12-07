@@ -1,0 +1,78 @@
+---
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import { locales, localeMeta, defaultLocale, type Locale } from '../../i18n/config';
+import type { Alternates } from '../../i18n/routes';
+import { getDictionary } from '../../i18n';
+import { jsonLdString } from '../../utils/structured-data';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  alternates: Alternates;
+  noindex?: boolean | undefined;
+  ogType?: 'website' | 'article' | undefined;
+  jsonLd?: Record<string, unknown>[] | undefined;
+}
+
+const {
+  locale,
+  title,
+  description,
+  alternates,
+  noindex = false,
+  ogType = 'website',
+  jsonLd = [],
+} = Astro.props;
+const t = getDictionary(locale);
+const site = Astro.site!;
+const abs = (path: string) => new URL(path, site).href;
+const canonical = abs(alternates[locale]);
+const ogImage = abs(`/og/og-${locale}.png`);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0b1220" />
+{noindex && <meta name="robots" content="noindex, follow" />}
+{!noindex && (
+  <>
+    <link rel="canonical" href={canonical} />
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={localeMeta[l].lang} href={abs(alternates[l])} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={abs(alternates[defaultLocale])} />
+  </>
+)}
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="sitemap" href="/sitemap.xml" />
+<link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+
+<meta property="og:site_name" content={t.meta.siteName} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={localeMeta[locale].ogLocale} />
+{locales
+  .filter((l) => l !== locale)
+  .map((l) => (
+    <meta property="og:locale:alternate" content={localeMeta[l].ogLocale} />
+  ))}
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={t.meta.ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={t.meta.ogImageAlt} />
+
+{jsonLd.map((data) => (
+  <script is:inline type="application/ld+json" set:html={jsonLdString(data)} />
+))}

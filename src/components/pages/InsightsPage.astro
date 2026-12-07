@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import ArticleList from '../insights/ArticleList.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import { getDictionary, pageAlternates, pagePath, type Locale } from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+import { getArticles } from '../../utils/insights';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const d = t.insights;
+const articles = await getArticles(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={d.meta.title}
+  description={d.meta.description}
+  alternates={pageAlternates('insights')}
+  current="insights"
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'insights'))}
+    title={d.title}
+    lead={d.intro}
+  />
+
+  <div class="section">
+    <div class="container-site layout">
+      <aside class="topics" aria-labelledby="topics-title">
+        <h2 class="topics-title" id="topics-title">
+          {d.topicsLabel}
+        </h2>
+        <ul class="topics-list">
+          {Object.values(d.categories).map((name) => (
+            <li>{name}</li>
+          ))}
+        </ul>
+      </aside>
+      <div class="list">
+        <ArticleList
+          locale={locale}
+          articles={articles}
+          categories={d.categories}
+          minutesRead={t.common.minutesRead}
+          headingLevel="h2"
+        />
+      </div>
+    </div>
+  </div>
+
+  <CtaBand
+    title={d.articleCta.title}
+    text={d.articleCta.text}
+    cta={d.articleCta.button}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .topics-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: 0.04em;
+    color: var(--c-text-muted);
+  }
+  .topics-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.875rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .topics-list li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--c-line-strong);
+    font-size: 0.8125rem;
+    color: var(--c-text-body);
+  }
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: start;
+    }
+    .topics {
+      grid-column: 1 / span 3;
+    }
+    .topics-list {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .list {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../layout/Breadcrumbs.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import { articlePath, format, getDictionary, localeMeta, pagePath, type Locale } from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+import { articleAlternates, readingMinutes, type Article } from '../../utils/insights';
+import { article as articleLd } from '../../utils/structured-data';
+
+interface Props {
+  locale: Locale;
+  article: Article;
+}
+const { locale, article } = Astro.props;
+const t = getDictionary(locale);
+const { data } = article;
+const { Content } = await render(article);
+const alternates = await articleAlternates(article);
+const site = Astro.site!;
+const path = articlePath(locale, data.slug);
+const dateFormat = new Intl.DateTimeFormat(localeMeta[locale].lang, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+const jsonLd = articleLd(site, {
+  url: new URL(path, site).href,
+  lang: localeMeta[locale].lang,
+  headline: data.title,
+  description: data.description,
+  image: new URL(`/og/og-${locale}.png`, site).href,
+  published: data.publishedAt,
+  modified: data.updatedAt,
+});
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${data.title} — ${t.meta.siteName}`}
+  description={data.description}
+  alternates={alternates}
+  current="insights"
+  ogType="article"
+  jsonLd={[jsonLd]}
+>
+  <article>
+    <header class="art-head guides">
+      <div class="container-site">
+        <Breadcrumbs
+          label={t.a11y.breadcrumb}
+          items={crumbs(locale, pageCrumb(locale, 'insights'), { name: data.title, path })}
+        />
+        <p class="art-category">{t.insights.categories[data.category]}</p>
+        <h1 class="t-h1 art-title">{data.title}</h1>
+        <p class="t-lead art-lead">{data.description}</p>
+        <p class="art-meta">
+          <span>
+            {t.common.published}
+            <time datetime={data.publishedAt.toISOString().slice(0, 10)}>
+              {dateFormat.format(data.publishedAt)}
+            </time>
+          </span>
+          <span>
+            {t.common.by} {data.author}
+          </span>
+          <span>{format(t.common.minutesRead, { minutes: readingMinutes(article.body) })}</span>
+        </p>
+      </div>
+    </header>
+    <div class="section art-section">
+      <div class="container-site">
+        <div class="prose-vs art-body">
+          <Content />
+        </div>
+        <p class="art-back">
+          <a class="link-line" href={pagePath(locale, 'insights')}>
+            {t.insights.allInsights}
+          </a>
+        </p>
+      </div>
+    </div>
+  </article>
+
+  <CtaBand
+    title={t.insights.articleCta.title}
+    text={t.insights.articleCta.text}
+    cta={t.insights.articleCta.button}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .art-head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .art-category {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    font-stretch: 110%;
+    color: var(--c-signal-text);
+  }
+  .art-title {
+    margin-top: 0.75rem;
+    max-width: 22ch;
+    font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem);
+    text-wrap: balance;
+  }
+  .art-lead {
+    margin-top: 1.5rem;
+  }
+  .art-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 2rem;
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+  .art-meta time {
+    margin-left: 0.25em;
+  }
+  .art-section {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .art-body {
+    margin-inline: auto;
+  }
+  .art-back {
+    max-width: 66ch;
+    margin: clamp(3rem, 6vw, 4.5rem) auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--c-line);
+  }
+  @media (min-width: 64rem) {
+    .art-body,
+    .art-back {
+      margin-left: calc((100% + var(--col-gap)) / 12 * 3);
+    }
+  }
+</style>

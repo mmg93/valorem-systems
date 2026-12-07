@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../sections/home/Hero.astro';
+import ValueSection from '../sections/home/ValueSection.astro';
+import CapabilitiesSection from '../sections/home/CapabilitiesSection.astro';
+import MethodologySection from '../sections/home/MethodologySection.astro';
+import SolutionsSection from '../sections/home/SolutionsSection.astro';
+import DifferentiatorsSection from '../sections/home/DifferentiatorsSection.astro';
+import PhilosophySection from '../sections/home/PhilosophySection.astro';
+import InsightsSection from '../sections/home/InsightsSection.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import { getDictionary } from '../../i18n';
+import { localeMeta, type Locale } from '../../i18n/config';
+import { pageAlternates, pagePath } from '../../i18n/routes';
+import { getArticles } from '../../utils/insights';
+import { organization, website } from '../../utils/structured-data';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const h = t.home;
+const alternates = pageAlternates('home');
+const site = Astro.site!;
+const articles = (await getArticles(locale)).slice(0, 3);
+const contactHref = pagePath(locale, 'contact');
+const jsonLd = [
+  organization(site, t.meta.defaultDescription),
+  website(
+    site,
+    new URL(alternates[locale], site).href,
+    localeMeta[locale].lang,
+    t.meta.defaultDescription,
+  ),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={h.meta.title}
+  description={h.meta.description}
+  alternates={alternates}
+  current="home"
+  jsonLd={jsonLd}
+>
+  <Hero t={h.hero} contactHref={contactHref} />
+  <ValueSection t={h.value} />
+  <CapabilitiesSection
+    locale={locale}
+    t={h.capabilities}
+    services={t.services}
+    exploreLabel={t.common.explore}
+  />
+  <MethodologySection
+    t={h.methodology}
+    steps={t.methodology.steps}
+    approachHref={pagePath(locale, 'approach')}
+  />
+  <SolutionsSection
+    t={h.solutions}
+    conceptualLabel={t.common.conceptualExample}
+    solutionsHref={pagePath(locale, 'solutions')}
+  />
+  <DifferentiatorsSection t={h.differentiators} />
+  <PhilosophySection t={h.philosophy} />
+  {articles.length > 0 && (
+    <InsightsSection
+      locale={locale}
+      t={h.insights}
+      articles={articles}
+      categories={t.insights.categories}
+      minutesRead={t.common.minutesRead}
+      insightsHref={pagePath(locale, 'insights')}
+    />
+  )}
+  <CtaBand
+    title={h.finalCta.title}
+    text={h.finalCta.description}
+    cta={h.finalCta.cta}
+    href={contactHref}
+  />
+</BaseLayout>

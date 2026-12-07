@@ -1,0 +1,483 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/source-serif-4/wght.css';
+@import '@fontsource-variable/source-serif-4/wght-italic.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ------------------------------------------------------------------
+   Design tokens. See docs/DESIGN-SYSTEM.md for roles and contrast.
+   Dark is the default identity; `data-theme` is set before first paint.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-midnight: #080b12;
+  --c-bg: #0b1220;
+  --c-surface: #111827;
+  --c-surface-2: #151e30;
+  --c-text: #f8fafc;
+  --c-text-body: #d6dee9;
+  --c-text-muted: #94a3b8;
+  --c-line: rgb(148 163 184 / 0.16);
+  --c-line-strong: rgb(148 163 184 / 0.34);
+  --c-guide: rgb(148 163 184 / 0.055);
+  --c-control-border: #66768f;
+  --c-signal: #2d5bd9;
+  --c-signal-hover: #3a68e6;
+  --c-signal-text: #7fa0f2;
+  --c-clarity: #67c7d8;
+  --c-complexity: #6b7a92;
+  --c-focus: #9fbcff;
+  --c-danger: #ff9b9b;
+  --c-header: rgb(11 18 32 / 0.86);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --c-midnight: #e9edf3;
+  --c-bg: #f5f7fa;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef2f7;
+  --c-text: #0b1220;
+  --c-text-body: #1e293b;
+  --c-text-muted: #475569;
+  --c-line: rgb(15 23 42 / 0.12);
+  --c-line-strong: rgb(15 23 42 / 0.28);
+  --c-guide: rgb(15 23 42 / 0.045);
+  --c-control-border: #6b7b93;
+  --c-signal: #2d5bd9;
+  --c-signal-hover: #2449b8;
+  --c-signal-text: #2348c4;
+  --c-clarity: #0e7286;
+  --c-complexity: #8291a7;
+  --c-focus: #2348c4;
+  --c-danger: #b42318;
+  --c-header: rgb(245 247 250 / 0.88);
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --col-gap: clamp(1rem, 2vw, 1.75rem);
+  --section-space: clamp(5rem, 10vw, 9rem);
+  --header-h: 4.25rem;
+
+  --dur-micro: 160ms;
+  --dur-ui: 280ms;
+  --dur-reveal: 560ms;
+  --dur-narrative: 1100ms;
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --color-midnight: var(--c-midnight);
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-ink: var(--c-text);
+  --color-body: var(--c-text-body);
+  --color-muted: var(--c-text-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-signal: var(--c-signal);
+  --color-signal-text: var(--c-signal-text);
+  --color-clarity: var(--c-clarity);
+  --color-danger: var(--c-danger);
+
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-text-body);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  [data-theme='dark'] {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-stretch: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--c-text);
+    font-weight: 560;
+    font-stretch: 112%;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    /* Last resort only: a single long word (e.g. "Desenvolvimento") must never widen the page. */
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--c-signal) 55%, transparent);
+    color: var(--c-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  html.menu-open {
+    overflow: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Components (shared, framework-free)
+   ------------------------------------------------------------------ */
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 82.5rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .section {
+    padding-block: var(--section-space);
+  }
+
+  /* Faint architectural column guides aligned to .grid-12 inside .container-site */
+  .guides {
+    position: relative;
+    isolation: isolate;
+  }
+  .guides::before {
+    content: '';
+    position: absolute;
+    inset: 0 var(--gutter);
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(to right, var(--c-guide) 1px, transparent 1px);
+    background-size: calc((100% + var(--col-gap)) / 12) 100%;
+  }
+  @media (max-width: 47.99rem) {
+    .guides::before {
+      background-size: calc((100% + var(--col-gap)) / 4) 100%;
+    }
+  }
+
+  /* Type scale */
+  .t-display {
+    /* Line width ≈ 13.6 × font-size for the longest slogan line: fits the container from 768px up. */
+    font-size: clamp(2.4rem, 6.3vw, 5.25rem);
+    line-height: 1;
+    font-weight: 560;
+    font-stretch: 118%;
+    letter-spacing: -0.028em;
+  }
+  .t-h1 {
+    /* 30px at 320px: the longest single word in es/pt titles fits a 280px column. */
+    font-size: clamp(1.875rem, 1.1rem + 3.9vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.024em;
+    font-stretch: 116%;
+  }
+  .t-h2 {
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-stretch: 114%;
+  }
+  .t-h3 {
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-stretch: 108%;
+  }
+  .t-lead {
+    font-family: var(--font-serif);
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+    line-height: 1.5;
+    font-weight: 380;
+    color: var(--c-text-body);
+    max-width: 60ch;
+  }
+  .t-small {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .t-label {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 560;
+    font-stretch: 92%;
+    letter-spacing: 0.01em;
+    color: var(--c-text-muted);
+  }
+  .t-eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: 125%;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-signal-text);
+  }
+  .measure {
+    max-width: 68ch;
+  }
+
+  /* Long-form text (articles, legal) */
+  .prose-vs {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    max-width: 66ch;
+    color: var(--c-text-body);
+  }
+  .prose-vs > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-vs h2 {
+    font-family: var(--font-sans);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+    line-height: 1.15;
+    margin-top: 2.2em;
+  }
+  .prose-vs h3 {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    margin-top: 1.8em;
+  }
+  .prose-vs ul,
+  .prose-vs ol {
+    padding-left: 1.25em;
+  }
+  .prose-vs ul {
+    list-style: square;
+  }
+  .prose-vs ol {
+    list-style: decimal;
+  }
+  .prose-vs li + li {
+    margin-top: 0.45em;
+  }
+  .prose-vs li::marker {
+    color: var(--c-signal-text);
+  }
+  .prose-vs a {
+    color: var(--c-signal-text);
+  }
+  .prose-vs strong {
+    font-weight: 620;
+    color: var(--c-text);
+  }
+  /* Tables keep their native display (screen readers drop table semantics on display:block);
+     the wrapper added by src/markdown/rehype-scrollable-tables.mjs scrolls instead. */
+  .prose-vs .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 1.75rem;
+  }
+  .prose-vs .table-scroll:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 4px;
+  }
+  .prose-vs table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .prose-vs th,
+  .prose-vs td {
+    min-width: 11rem;
+    padding: 0.75rem 1rem 0.75rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .prose-vs th {
+    font-weight: 600;
+    color: var(--c-text);
+    border-bottom-color: var(--c-line-strong);
+  }
+  .prose-vs blockquote {
+    border-left: 2px solid var(--c-clarity);
+    padding-left: 1.25em;
+    font-style: italic;
+    color: var(--c-text);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.375rem;
+    border-radius: 2px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: 0.005em;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color var(--dur-micro) var(--ease-ui),
+      color var(--dur-micro) var(--ease-ui),
+      border-color var(--dur-micro) var(--ease-ui);
+  }
+  .btn-primary {
+    background: var(--c-signal);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--c-signal-hover);
+  }
+  .btn-secondary {
+    border: 1px solid var(--c-line-strong);
+    color: var(--c-text);
+  }
+  .btn-secondary:hover {
+    border-color: var(--c-text-muted);
+  }
+
+  /* Text link with the brand's "resolution line" affordance: a short line ending in a node. */
+  .link-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    font-stretch: 106%;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+  .link-line::after {
+    content: '';
+    width: 1.5rem;
+    height: 7px;
+    flex: none;
+    background:
+      radial-gradient(circle at calc(100% - 3.5px) 50%, var(--c-clarity) 3px, transparent 3.5px),
+      linear-gradient(var(--c-signal-text), var(--c-signal-text)) left center / calc(100% - 6px) 1px
+        no-repeat;
+    transition: width var(--dur-ui) var(--ease-settle);
+  }
+  .link-line:hover::after,
+  .link-line:focus-visible::after {
+    width: 2.25rem;
+  }
+  .link-line:hover {
+    color: var(--c-signal-text);
+  }
+
+  /* Alternate section background. --section-bg lets components paint "transparent" fills. */
+  body {
+    --section-bg: var(--c-bg);
+  }
+  .band {
+    --section-bg: var(--c-midnight);
+    background: var(--c-midnight);
+  }
+
+  /* Whole-card link: the heading's link covers its positioned card. */
+  .card-link {
+    color: inherit;
+    text-decoration: none;
+  }
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card-link:focus-visible::after {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 3px;
+  }
+
+  /* Framed module with blueprint registration marks at the corners */
+  .frame {
+    position: relative;
+    border: 1px solid var(--c-line);
+    --tick: var(--c-line-strong);
+    --tick-len: 0.75rem;
+  }
+  .frame::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--tick), var(--tick)) top left / var(--tick-len) 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top left / 1px var(--tick-len) no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top right / var(--tick-len) 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top right / 1px var(--tick-len) no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom left / var(--tick-len) 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom left / 1px var(--tick-len) no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom right / var(--tick-len) 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom right / 1px var(--tick-len) no-repeat;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,239 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import ItemGrid from '../ui/ItemGrid.astro';
+import StepLine from '../ui/StepLine.astro';
+import Faq from '../ui/Faq.astro';
+import ServiceGlyph from '../ui/ServiceGlyph.astro';
+import CtaBand from '../sections/CtaBand.astro';
+import {
+  getDictionary,
+  localeMeta,
+  pagePath,
+  serviceAlternates,
+  serviceIds,
+  servicePath,
+  type Locale,
+  type ServiceId,
+} from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+import { service } from '../../utils/structured-data';
+
+interface Props {
+  locale: Locale;
+  id: ServiceId;
+}
+const { locale, id } = Astro.props;
+const t = getDictionary(locale);
+const s = t.services[id];
+const L = t.serviceLabels;
+const url = new URL(servicePath(locale, id), Astro.site!).href;
+const others = serviceIds.filter((other) => other !== id);
+---
+
+<BaseLayout
+  locale={locale}
+  title={s.meta.title}
+  description={s.meta.description}
+  alternates={serviceAlternates(id)}
+  current="services"
+  jsonLd={[service(Astro.site!, url, localeMeta[locale].lang, s.name, s.meta.description)]}
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'services'), {
+      name: s.name,
+      path: servicePath(locale, id),
+    })}
+    title={s.tagline}
+    heading={s.name}
+    lead={s.intro}
+  />
+
+  <section class="section" aria-labelledby="challenges-title">
+    <div class="container-site">
+      <SectionHead id="challenges-title" title={L.challenges} />
+      <ItemGrid items={s.challenges} tone="complexity" columns={4} />
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="capabilities-title">
+    <div class="container-site">
+      <SectionHead id="capabilities-title" title={L.capabilities} />
+      <ItemGrid items={s.capabilities} tone="signal" columns={4} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="solutions-title">
+    <div class="container-site">
+      <SectionHead id="solutions-title" title={L.solutions} intro={L.solutionsNote} />
+      <ul class="examples">
+        {s.solutions.map((ex) => (
+          <li class="example frame">
+            <p class="example-chip">{t.common.conceptualExample}</p>
+            <h3 class="example-title">{ex.title}</h3>
+            <p class="example-text">{ex.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="benefits-title">
+    <div class="container-site">
+      <SectionHead id="benefits-title" title={L.benefits} />
+      <ItemGrid items={s.benefits} tone="clarity" columns={4} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="approach-title">
+    <div class="container-site">
+      <SectionHead id="approach-title" title={L.approach} />
+      <StepLine steps={s.approach} />
+      <p class="more">
+        <a class="link-line" href={pagePath(locale, 'approach')}>
+          {t.home.methodology.cta}
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="faq-title">
+    <div class="container-site faq-layout">
+      <h2 class="t-h2" id="faq-title">
+        {L.faq}
+      </h2>
+      <div class="faq-col">
+        <Faq items={s.faq} />
+      </div>
+    </div>
+  </section>
+
+  <nav class="section others" aria-labelledby="others-title">
+    <div class="container-site">
+      <h2 class="t-h3" id="others-title">
+        {L.otherServices}
+      </h2>
+      <ul class="others-list">
+        {others.map((other) => (
+          <li>
+            <a class="other" href={servicePath(locale, other)}>
+              <ServiceGlyph id={other} class="other-glyph" />
+              <span>{t.services[other].name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  <CtaBand
+    title={s.cta.title}
+    text={s.cta.text}
+    cta={t.nav.cta}
+    href={pagePath(locale, 'contact')}
+  />
+</BaseLayout>
+
+<style>
+  .examples {
+    display: grid;
+    gap: var(--col-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .example {
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background: var(--c-surface);
+  }
+  .example-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+  .example-chip::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--c-text-muted);
+    transform: rotate(45deg);
+  }
+  .example-title {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 560;
+    font-stretch: 112%;
+  }
+  .example-text {
+    margin-top: 0.625rem;
+    color: var(--c-text-muted);
+  }
+  .more {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .faq-layout {
+    display: grid;
+    gap: 2rem;
+  }
+  .others {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .others-list {
+    display: grid;
+    gap: 0 var(--col-gap);
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-line);
+  }
+  .other {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color var(--dur-micro) var(--ease-ui);
+  }
+  .other :global(.other-glyph) {
+    color: var(--c-signal-text);
+  }
+  .other:hover {
+    color: var(--c-signal-text);
+  }
+  @media (min-width: 48rem) {
+    .examples {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .others-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .faq-layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+    .faq-layout h2 {
+      grid-column: 1 / span 4;
+    }
+    .faq-col {
+      grid-column: 6 / -1;
+    }
+    .others-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

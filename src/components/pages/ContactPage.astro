@@ -1,0 +1,439 @@
+---
+/**
+ * Contact page with a Netlify Form (detected at deploy time from the built HTML).
+ * Works without JavaScript (native POST + browser validation); with JavaScript,
+ * src/scripts/contact-form.ts adds localized validation and an AJAX submission that
+ * keeps the user's text if the network fails.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../layout/PageHeader.astro';
+import {
+  format,
+  getDictionary,
+  pageAlternates,
+  pagePath,
+  serviceIds,
+  type Locale,
+} from '../../i18n';
+import { crumbs, pageCrumb } from '../../utils/crumbs';
+import { contactFormName } from '../../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const c = t.contact;
+const f = c.form;
+
+/** Field limits shared by the markup (native validation) and the script. */
+const limits = {
+  name: { min: 2, max: 100 },
+  company: { min: 2, max: 120 },
+  email: { max: 254 },
+  phone: { max: 30 },
+  country: { max: 60 },
+  message: { min: 30, max: 3000 },
+};
+const messages = {
+  summary: f.errors.summary,
+  required: f.errors.required,
+  email: f.errors.email,
+  tooShort: f.errors.tooShort,
+  tooLong: f.errors.tooLong,
+  select: f.errors.select,
+  consent: f.errors.consent,
+  network: f.errors.network,
+  sending: f.sending,
+  characterCount: f.characterCount,
+};
+const thankYou = pagePath(locale, 'thankYou');
+const optional = `(${f.optional})`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={c.meta.title}
+  description={c.meta.description}
+  alternates={pageAlternates('contact')}
+  current="contact"
+>
+  <PageHeader
+    crumbsLabel={t.a11y.breadcrumb}
+    crumbs={crumbs(locale, pageCrumb(locale, 'contact'))}
+    title={c.title}
+    heading={c.heading}
+    lead={c.intro}
+  />
+
+  <div class="section">
+    <div class="container-site contact">
+      <aside class="aside" aria-labelledby="next-title">
+        <h2 class="t-h3" id="next-title">
+          {c.next.title}
+        </h2>
+        <ol class="next">
+          {c.next.steps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+        <p class="privacy">{c.privacyNote}</p>
+      </aside>
+
+      <section class="form-wrap frame" aria-labelledby="form-title">
+        <h2 class="t-h3" id="form-title">
+          {f.title}
+        </h2>
+
+        <div class="summary" id="form-summary" tabindex="-1" hidden>
+          <p class="summary-title">{f.errors.summary}</p>
+          <ul class="summary-list"></ul>
+        </div>
+
+        <form
+          class="form"
+          name={contactFormName}
+          method="POST"
+          action={thankYou}
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-contact-form
+          data-messages={JSON.stringify(messages)}
+        >
+          <input type="hidden" name="form-name" value={contactFormName} />
+          <input type="hidden" name="language" value={locale} />
+          <p class="hp" aria-hidden="true">
+            <label>
+              {f.honeypot}
+              <input name="bot-field" tabindex="-1" autocomplete="off" />
+            </label>
+          </p>
+
+          <div class="fields">
+            <div class="field">
+              <label for="cf-name">{f.fullName}</label>
+              <input
+                id="cf-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                required
+                minlength={limits.name.min}
+                maxlength={limits.name.max}
+              />
+            </div>
+            <div class="field">
+              <label for="cf-company">{f.company}</label>
+              <input
+                id="cf-company"
+                name="company"
+                type="text"
+                autocomplete="organization"
+                required
+                minlength={limits.company.min}
+                maxlength={limits.company.max}
+              />
+            </div>
+            <div class="field">
+              <label for="cf-email">{f.email}</label>
+              <input
+                id="cf-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                inputmode="email"
+                spellcheck="false"
+                required
+                maxlength={limits.email.max}
+              />
+            </div>
+            <div class="field">
+              <label for="cf-phone">
+                {f.phone} <span class="opt">{optional}</span>
+              </label>
+              <input
+                id="cf-phone"
+                name="phone"
+                type="tel"
+                autocomplete="tel"
+                maxlength={limits.phone.max}
+              />
+            </div>
+            <div class="field">
+              <label for="cf-country">
+                {f.country} <span class="opt">{optional}</span>
+              </label>
+              <input
+                id="cf-country"
+                name="country"
+                type="text"
+                autocomplete="country-name"
+                maxlength={limits.country.max}
+              />
+            </div>
+            <div class="field">
+              <label for="cf-service">{f.service}</label>
+              <select id="cf-service" name="service" required>
+                <option value="">{f.selectService}</option>
+                {serviceIds.map((id) => (
+                  <option value={id}>{t.services[id].name}</option>
+                ))}
+                <option value="other">{f.otherService}</option>
+              </select>
+            </div>
+            <div class="field field--wide">
+              <label for="cf-message">{f.description}</label>
+              <p class="hint" id="cf-message-hint">
+                {format(f.descriptionHint, { min: limits.message.min })}
+              </p>
+              <textarea
+                id="cf-message"
+                name="message"
+                rows="7"
+                required
+                minlength={limits.message.min}
+                maxlength={limits.message.max}
+                aria-describedby="cf-message-hint cf-message-count"
+              ></textarea>
+              <p class="count" id="cf-message-count" data-count-for="cf-message">
+                {format(f.characterCount, { count: 0, max: limits.message.max })}
+              </p>
+            </div>
+            <div class="field field--wide field--check">
+              <input id="cf-consent" name="consent" type="checkbox" value="yes" required />
+              <label for="cf-consent">
+                {f.consentBefore}
+                <a href={pagePath(locale, 'privacy')}>{f.consentLink}</a>
+                {f.consentAfter}
+              </label>
+            </div>
+          </div>
+
+          <p class="status" id="form-status" role="alert"></p>
+
+          <button class="btn btn-primary submit" type="submit" data-submit>
+            {f.submit}
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../../scripts/contact-form';
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3rem;
+  }
+  .next {
+    display: grid;
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: next;
+  }
+  .next li {
+    position: relative;
+    padding-left: 2.25rem;
+    color: var(--c-text-body);
+    counter-increment: next;
+  }
+  .next li::before {
+    content: counter(next, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-signal-text);
+  }
+  .privacy {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+  .form-wrap {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: var(--c-surface);
+  }
+  .form {
+    margin-top: 1.5rem;
+  }
+  .hp {
+    display: none;
+  }
+  .fields {
+    display: grid;
+    gap: 1.25rem var(--col-gap);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .field label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--c-text);
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--c-text-muted);
+  }
+  .hint,
+  .count {
+    font-size: 0.8125rem;
+    color: var(--c-text-muted);
+  }
+  .count {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .field input:not([type='checkbox']),
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--c-control-border);
+    border-radius: 2px;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color var(--dur-micro) var(--ease-ui);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 10rem;
+    line-height: 1.5;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--c-text-muted) 50%),
+      linear-gradient(135deg, var(--c-text-muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.15rem) 50%,
+      calc(100% - 0.8rem) 50%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--c-text-muted);
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 1px;
+    border-color: var(--c-focus);
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--c-danger);
+  }
+  .field :global(.field-error) {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--c-danger);
+  }
+  .field :global(.field-error)::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0.45rem;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  .field--check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    column-gap: 0.75rem;
+  }
+  .field--check input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    accent-color: var(--c-signal);
+  }
+  .field--check label {
+    font-weight: 400;
+    color: var(--c-text-body);
+  }
+  .field--check :global(.field-error) {
+    grid-column: 2;
+  }
+  .field--check a {
+    color: var(--c-signal-text);
+  }
+  .summary {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--c-danger);
+    border-left-width: 3px;
+  }
+  .summary:focus {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  .summary-title {
+    font-weight: 600;
+    color: var(--c-text);
+  }
+  .summary-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .summary-list :global(a) {
+    color: var(--c-danger);
+  }
+  .status {
+    margin-top: 1.25rem;
+    color: var(--c-danger);
+  }
+  .status:empty {
+    margin: 0;
+  }
+  .submit {
+    margin-top: 1.5rem;
+  }
+  .submit[aria-disabled='true'] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  @media (min-width: 40rem) {
+    .fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: start;
+    }
+    .aside {
+      grid-column: 1 / span 4;
+    }
+    .form-wrap {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

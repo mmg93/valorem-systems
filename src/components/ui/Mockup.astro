@@ -1,0 +1,439 @@
+---
+/**
+ * Original, abstract interface mockups for the conceptual solution examples.
+ * No real data, brands or text: bars stand for text, so the drawings need no
+ * translation. Decorative (aria-hidden): the card's heading carries the meaning.
+ * Colour follows the brand's state semantics: slate = raw/complex,
+ * blue = processed/structured, cyan = resolved/value.
+ */
+export type MockupVariant =
+  | 'operations'
+  | 'dashboard'
+  | 'finance'
+  | 'documents'
+  | 'workflow'
+  | 'integration'
+  | 'assistant'
+  | 'scenarios';
+
+interface Props {
+  variant: MockupVariant;
+}
+const { variant } = Astro.props;
+
+const rows = [74, 92, 110, 128, 146, 164];
+const rowWidths = [50, 42, 56, 38, 48, 44];
+const pills = [
+  'm-soft-signal m-s-signal',
+  'm-soft-clarity m-s-clarity',
+  'm-panel m-s-muted',
+  'm-soft-signal m-s-signal',
+  'm-panel m-s-muted',
+  'm-soft-clarity m-s-clarity',
+];
+
+// Finance waterfall: [top, bottom, class]
+const waterfall: [number, number, string][] = [
+  [90, 160, 'm-f-muted'],
+  [66, 90, 'm-f-signal'],
+  [52, 66, 'm-f-signal'],
+  [52, 72, 'm-f-complex'],
+  [54, 72, 'm-f-signal'],
+  [54, 66, 'm-f-complex'],
+  [66, 160, 'm-f-clarity'],
+];
+---
+
+<svg class="mock" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+  <rect class="m-frame" x="0.5" y="0.5" width="319" height="199" rx="3"></rect>
+  <path class="m-rule" d="M0.5 20.5h319"></path>
+  <rect class="m-bar" x="10" y="8.5" width="44" height="4" rx="2"></rect>
+  <circle class="m-f-muted" cx="304" cy="10.5" r="4"></circle>
+
+  {variant === 'operations' && (
+    <g>
+      <path class="m-rule" d="M72.5 20.5v179" />
+      <rect class="m-soft-signal" x="4" y="42" width="64" height="16" rx="2" />
+      {[34, 50, 66, 82, 98].map((y, i) => (
+        <rect
+          class={i === 1 ? 'm-f-signal' : 'm-bar'}
+          x="12"
+          y={y - 2}
+          width={[40, 46, 34, 42, 30][i]}
+          height="4"
+          rx="2"
+        />
+      ))}
+      <rect class="m-bar-strong" x="86" y="31" width="90" height="6" rx="3" />
+      <rect class="m-f-signal" x="262" y="28" width="46" height="12" rx="2" />
+      {[86, 150, 212, 262].map((x, i) => (
+        <rect class="m-bar" x={x} y="52" width={[40, 36, 30, 28][i]} height="3" rx="1.5" />
+      ))}
+      <path class="m-rule" d="M86 63.5h224" />
+      {rows.map((y, i) => (
+        <g>
+          <rect class="m-bar" x="86" y={y} width={rowWidths[i]} height="4" rx="2" />
+          <rect class="m-bar" x="150" y={y} width="30" height="4" rx="2" />
+          <rect class="m-bar" x="212" y={y} width="24" height="4" rx="2" />
+          <rect class={pills[i]} x="262.5" y={y - 2.5} width="30" height="9" rx="4.5" />
+          <path class="m-rule" d={`M86 ${y + 11.5}h224`} />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {variant === 'dashboard' && (
+    <g>
+      {[10, 113, 216].map((x, i) => (
+        <g>
+          <rect class="m-panel" x={x + 0.5} y="30.5" width="93" height="45" rx="2" />
+          <rect class="m-bar" x={x + 9} y="40" width="34" height="3" rx="1.5" />
+          <rect class="m-bar-strong" x={x + 9} y="50" width={[46, 38, 50][i]} height="8" rx="2" />
+          <polyline
+            class={i === 2 ? 'm-s-clarity m-w2' : 'm-s-signal m-w2'}
+            points={`${x + 60},${[64, 58, 66][i]} ${x + 67},${[58, 62, 60][i]} ${x + 74},${[60, 54, 56][i]} ${x + 81},${[52, 58, 50][i]} ${x + 86},${[48, 52, 44][i]}`}
+          />
+        </g>
+      ))}
+      <rect class="m-panel" x="10.5" y="86.5" width="195" height="103" rx="2" />
+      <rect class="m-bar" x="20" y="96" width="50" height="3" rx="1.5" />
+      {[118, 142, 166].map((y) => (
+        <path class="m-rule m-dash" d={`M20 ${y + 0.5}h176`} />
+      ))}
+      <path
+        class="m-soft-clarity"
+        d="M20 160 L44 150 L68 154 L92 138 L116 142 L140 124 L164 128 L196 108 V180 H20 Z"
+      />
+      <polyline
+        class="m-s-clarity m-w2"
+        points="20,160 44,150 68,154 92,138 116,142 140,124 164,128 196,108"
+      />
+      <circle class="m-f-clarity" cx="196" cy="108" r="3" />
+      <rect class="m-panel" x="216.5" y="86.5" width="93" height="103" rx="2" />
+      <rect class="m-bar" x="226" y="96" width="40" height="3" rx="1.5" />
+      <path class="m-rule" d="M224 180.5h78" />
+      {[56, 40, 64, 30, 48].map((h, i) => (
+        <rect
+          class={i === 2 ? 'm-f-signal' : 'm-f-muted'}
+          x={228 + i * 15}
+          y={180 - h}
+          width="9"
+          height={h}
+          rx="1"
+        />
+      ))}
+    </g>
+  )}
+
+  {variant === 'finance' && (
+    <g>
+      <rect class="m-panel" x="10.5" y="30.5" width="120" height="13" rx="2" />
+      <rect class="m-soft-signal m-s-signal" x="50.5" y="30.5" width="40" height="13" rx="2" />
+      <path class="m-rule" d="M50.5 31v12M90.5 31v12" />
+      {[20, 60, 100].map((x) => (
+        <rect class="m-bar" x={x} y="35.5" width="20" height="3" rx="1.5" />
+      ))}
+      <rect class="m-bar" x="238" y="31" width="40" height="3" rx="1.5" />
+      <rect class="m-bar-strong" x="238" y="39" width="72" height="8" rx="2" />
+      {[60, 90, 120].map((y) => (
+        <path class="m-rule m-dash" d={`M14 ${y + 0.5}h296`} />
+      ))}
+      <path class="m-rule" d="M14 160.5h296" />
+      {waterfall.map(([top, bottom, cls], i) => (
+        <g>
+          <rect class={cls} x={24 + i * 40} y={top} width="24" height={bottom - top} rx="1" />
+          {i < waterfall.length - 1 && (
+            <path
+              class="m-s-muted m-dash"
+              d={`M${48 + i * 40} ${cls === 'm-f-complex' ? bottom : top}.5h16`}
+            />
+          )}
+          <rect class="m-bar" x={28 + i * 40} y="170" width="16" height="3" rx="1.5" />
+        </g>
+      ))}
+      <rect class="m-bar" x="24" y="184" width="70" height="3" rx="1.5" />
+    </g>
+  )}
+
+  {variant === 'documents' && (
+    <g>
+      <rect class="m-panel" x="16.5" y="30.5" width="112" height="160" rx="2" />
+      {[42, 51, 76, 85, 94, 119, 128, 137, 162, 171].map((y, i) => (
+        <rect
+          class="m-bar"
+          x="26"
+          y={y}
+          width={[86, 70, 90, 64, 80, 88, 58, 76, 84, 52][i]}
+          height="3"
+          rx="1.5"
+        />
+      ))}
+      <rect class="m-soft-signal m-s-signal" x="22.5" y="57.5" width="62" height="12" rx="1.5" />
+      <rect class="m-f-signal" x="28" y="62" width="44" height="3" rx="1.5" />
+      <rect class="m-soft-signal m-s-signal" x="22.5" y="100.5" width="84" height="12" rx="1.5" />
+      <rect class="m-f-signal" x="28" y="105" width="62" height="3" rx="1.5" />
+      <rect class="m-soft-clarity m-s-clarity" x="22.5" y="143.5" width="50" height="12" rx="1.5" />
+      <rect class="m-f-clarity" x="28" y="148" width="34" height="3" rx="1.5" />
+      <path class="m-s-signal" d="M84.5 63.5h56v-12h20M106.5 106.5h34v-17h20" />
+      <path class="m-s-clarity" d="M72.5 149.5h68v-22h20" />
+      {[38, 76, 114, 152].map((y, i) => (
+        <g>
+          <rect class="m-bar" x="168" y={y} width={[38, 46, 30, 42][i]} height="3" rx="1.5" />
+          <rect
+            class={i === 2 ? 'm-panel m-s-clarity' : 'm-panel'}
+            x="168.5"
+            y={y + 7.5}
+            width="110"
+            height="12"
+            rx="2"
+          />
+          <rect
+            class="m-bar-strong"
+            x="174"
+            y={y + 12}
+            width={[62, 48, 70, 40][i]}
+            height="3"
+            rx="1.5"
+          />
+          {i === 2 ? (
+            <circle class="m-panel m-s-clarity m-w2" cx="296" cy={y + 13.5} r="5" />
+          ) : (
+            <path class="m-s-signal m-w2" d={`M291 ${y + 13.5}l3.5 3.5 6-7`} />
+          )}
+        </g>
+      ))}
+    </g>
+  )}
+
+  {variant === 'workflow' && (
+    <g>
+      <rect class="m-bar" x="16" y="32" width="70" height="3" rx="1.5" />
+      <circle class="m-f-muted" cx="26" cy="100" r="6" />
+      <path class="m-s-muted" d="M32 100.5h18" />
+      <rect class="m-panel" x="50.5" y="86.5" width="58" height="28" rx="2" />
+      <rect class="m-bar" x="58" y="95" width="36" height="3" rx="1.5" />
+      <rect class="m-bar" x="58" y="103" width="24" height="3" rx="1.5" />
+      <path class="m-s-signal" d="M108.5 100.5h18" />
+      <rect
+        class="m-soft-signal m-s-signal m-w2"
+        x="126.5"
+        y="86.5"
+        width="58"
+        height="28"
+        rx="2"
+      />
+      <rect class="m-f-signal" x="134" y="95" width="38" height="3" rx="1.5" />
+      <rect class="m-bar" x="134" y="103" width="26" height="3" rx="1.5" />
+      <path class="m-s-signal" d="M184.5 100.5h18" />
+      <path class="m-panel m-s-signal" d="M218.5 84.5l16 16-16 16-16-16z" />
+      <path class="m-s-signal" d="M218.5 84.5v-26h28" />
+      <path class="m-s-muted m-dash" d="M218.5 116.5v26h28" />
+      <rect class="m-panel m-s-clarity" x="246.5" y="44.5" width="62" height="28" rx="2" />
+      <rect class="m-f-clarity" x="254" y="53" width="40" height="3" rx="1.5" />
+      <rect class="m-bar" x="254" y="61" width="26" height="3" rx="1.5" />
+      <rect class="m-panel m-dash" x="246.5" y="128.5" width="62" height="28" rx="2" />
+      <rect class="m-bar" x="254" y="137" width="36" height="3" rx="1.5" />
+      <rect class="m-bar" x="254" y="145" width="22" height="3" rx="1.5" />
+      <rect class="m-bar" x="16" y="170" width="54" height="3" rx="1.5" />
+      <rect class="m-panel" x="16.5" y="179.5" width="292" height="5" rx="2.5" />
+      <rect class="m-f-signal" x="17" y="180" width="178" height="4" rx="2" />
+      <circle class="m-f-clarity" cx="195" cy="182" r="4" />
+    </g>
+  )}
+
+  {variant === 'integration' && (
+    <g>
+      {[
+        [14, 34],
+        [14, 140],
+        [242, 34],
+        [242, 140],
+      ].map(([x, y], i) => (
+        <g>
+          <rect class="m-panel" x={x! + 0.5} y={y! + 0.5} width="63" height="26" rx="2" />
+          <rect
+            class="m-bar"
+            x={x! + 8}
+            y={y! + 11}
+            width={[34, 40, 30, 38][i]}
+            height="4"
+            rx="2"
+          />
+          <circle class={i === 1 ? 'm-f-muted' : 'm-f-clarity'} cx={x! + 55} cy={y! + 13} r="2.5" />
+        </g>
+      ))}
+      <rect class="m-panel" x="128.5" y="164.5" width="63" height="26" rx="2" />
+      <rect class="m-bar" x="137" y="175" width="36" height="4" rx="2" />
+      <circle class="m-f-clarity" cx="183" cy="177.5" r="2.5" />
+      <path
+        class="m-s-signal"
+        d="M78 47.5h26.5v45h25M78 153.5h26.5v-38h25M242 47.5h-26.5v45h-25M242 153.5h-26.5v-38h-25M160.5 125v39"
+      />
+      <rect
+        class="m-soft-signal m-s-signal m-w2"
+        x="130.5"
+        y="80.5"
+        width="60"
+        height="44"
+        rx="2"
+      />
+      <rect class="m-f-signal" x="140" y="92" width="40" height="4" rx="2" />
+      <rect class="m-bar" x="140" y="101" width="30" height="3" rx="1.5" />
+      <rect class="m-bar" x="140" y="109" width="36" height="3" rx="1.5" />
+      <circle class="m-f-clarity" cx="104.5" cy="70" r="3" />
+      <circle class="m-f-clarity" cx="215.5" cy="130" r="3" />
+      <circle class="m-f-clarity" cx="160.5" cy="146" r="3" />
+    </g>
+  )}
+
+  {variant === 'assistant' && (
+    <g>
+      <rect class="m-panel" x="16.5" y="30.5" width="200" height="18" rx="9" />
+      <rect class="m-bar" x="28" y="38" width="112" height="3" rx="1.5" />
+      <circle class="m-f-signal" cx="206" cy="39.5" r="5" />
+      <circle class="m-f-clarity" cx="22" cy="68" r="4" />
+      {[64, 74, 84, 94].map((y, i) => (
+        <rect
+          class="m-bar-strong m-bar--soft"
+          x="34"
+          y={y}
+          width={[168, 150, 176, 120][i]}
+          height="3"
+          rx="1.5"
+        />
+      ))}
+      <rect class="m-soft-signal m-s-signal" x="34.5" y="106.5" width="22" height="10" rx="2" />
+      <rect class="m-soft-signal m-s-signal" x="61.5" y="106.5" width="22" height="10" rx="2" />
+      <rect class="m-f-signal" x="40" y="110" width="11" height="3" rx="1.5" />
+      <rect class="m-f-signal" x="67" y="110" width="11" height="3" rx="1.5" />
+      <rect class="m-panel m-s-clarity m-dash" x="16.5" y="132.5" width="200" height="54" rx="2" />
+      <rect class="m-f-clarity" x="26" y="142" width="50" height="3" rx="1.5" />
+      {[152, 161, 170].map((y, i) => (
+        <rect class="m-bar" x="26" y={y} width={[160, 138, 96][i]} height="3" rx="1.5" />
+      ))}
+      {[30, 82, 134].map((y, i) => (
+        <g>
+          <rect
+            class={i < 2 ? 'm-panel m-s-signal' : 'm-panel'}
+            x="232.5"
+            y={y + 0.5}
+            width="77"
+            height="42"
+            rx="2"
+          />
+          <rect class="m-bar-strong" x="241" y={y + 9} width="40" height="3" rx="1.5" />
+          <rect class="m-bar" x="241" y={y + 18} width="58" height="3" rx="1.5" />
+          <rect class="m-bar" x="241" y={y + 26} width="46" height="3" rx="1.5" />
+        </g>
+      ))}
+      <path class="m-s-signal m-dash" d="M56.5 111.5h20v-60h156M83.5 111.5h149" />
+    </g>
+  )}
+
+  {variant === 'scenarios' && (
+    <g>
+      {[44, 74, 104].map((y, i) => (
+        <g>
+          <rect class="m-bar" x="16" y={y - 10} width={[44, 36, 50][i]} height="3" rx="1.5" />
+          <path class="m-rule" d={`M16 ${y + 0.5}h92`} />
+          <path class="m-s-signal m-w2" d={`M16 ${y + 0.5}h${[58, 34, 72][i]}`} />
+          <circle class="m-panel m-s-signal m-w2" cx={16 + [58, 34, 72][i]!} cy={y + 0.5} r="4.5" />
+        </g>
+      ))}
+      <rect class="m-panel" x="16.5" y="170.5" width="62" height="16" rx="2" />
+      <rect class="m-bar" x="25" y="177" width="44" height="3" rx="1.5" />
+      <rect class="m-panel" x="124.5" y="30.5" width="185" height="118" rx="2" />
+      {[60, 90, 120].map((y) => (
+        <path class="m-rule m-dash" d={`M132 ${y + 0.5}h170`} />
+      ))}
+      <polyline class="m-s-muted m-w2" points="136,126 170,124 204,122 238,121 272,120 300,118" />
+      <polyline class="m-s-signal m-w2" points="136,126 170,118 204,108 238,100 272,92 300,84" />
+      <polyline class="m-s-clarity m-w2" points="136,126 170,112 204,96 238,82 272,68 300,56" />
+      <circle class="m-f-muted" cx="300" cy="118" r="3" />
+      <circle class="m-f-signal" cx="300" cy="84" r="3" />
+      <circle class="m-f-clarity" cx="300" cy="56" r="3" />
+      {[
+        [162, 'm-f-muted', 82],
+        [172, 'm-f-signal', 124],
+        [182, 'm-f-clarity', 160],
+      ].map(([y, cls, w]) => (
+        <g>
+          <rect class="m-bar" x="124" y={y} width="20" height="4" rx="2" />
+          <rect class={String(cls)} x="152" y={y} width={w} height="4" rx="2" />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
+
+<style>
+  .mock {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .mock :where(path, polyline) {
+    fill: none;
+  }
+  .mock * {
+    stroke-width: 1;
+  }
+  .m-frame {
+    fill: var(--c-surface);
+    stroke: var(--c-line-strong);
+  }
+  .m-rule {
+    stroke: var(--c-line);
+  }
+  .m-panel {
+    fill: var(--c-bg);
+    stroke: var(--c-line-strong);
+  }
+  .m-bar {
+    fill: var(--c-text-muted);
+    opacity: 0.32;
+  }
+  .m-bar-strong {
+    fill: var(--c-text);
+    opacity: 0.72;
+  }
+  .m-bar--soft {
+    opacity: 0.4;
+  }
+  .m-f-signal {
+    fill: var(--c-signal-text);
+  }
+  .m-f-clarity {
+    fill: var(--c-clarity);
+  }
+  .m-f-muted {
+    fill: var(--c-complexity);
+    opacity: 0.6;
+  }
+  .m-f-complex {
+    fill: var(--c-complexity);
+  }
+  .m-soft-signal {
+    fill: color-mix(in srgb, var(--c-signal-text) 14%, transparent);
+  }
+  .m-soft-clarity {
+    fill: color-mix(in srgb, var(--c-clarity) 13%, transparent);
+  }
+  .m-s-signal {
+    stroke: var(--c-signal-text);
+  }
+  .m-s-clarity {
+    stroke: var(--c-clarity);
+  }
+  .m-s-muted {
+    stroke: var(--c-complexity);
+  }
+  .m-dash {
+    stroke-dasharray: 3 3;
+  }
+  .mock .m-w2 {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

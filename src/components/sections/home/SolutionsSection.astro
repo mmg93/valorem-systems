@@ -1,0 +1,115 @@
+---
+/** Six conceptual solution examples, each with an original abstract mockup. */
+import SectionHead from '../../ui/SectionHead.astro';
+import Mockup, { type MockupVariant } from '../../ui/Mockup.astro';
+import type { Dictionary } from '../../../i18n';
+
+interface Props {
+  t: Dictionary['home']['solutions'];
+  conceptualLabel: string;
+  solutionsHref: string;
+}
+const { t, conceptualLabel, solutionsHref } = Astro.props;
+
+/** Same order as `home.solutions.items` in the dictionaries. */
+const variants: MockupVariant[] = [
+  'operations',
+  'dashboard',
+  'finance',
+  'documents',
+  'workflow',
+  'integration',
+];
+---
+
+<section class="section band" aria-labelledby="solutions-title">
+  <div class="container-site">
+    <SectionHead id="solutions-title" title={t.title} intro={t.intro} />
+    <ul class="sol-grid">
+      {t.items.map((item, i) => (
+        <li class="sol">
+          <div class="sol-visual">
+            <Mockup variant={variants[i] ?? 'operations'} />
+          </div>
+          <p class="sol-chip">{conceptualLabel}</p>
+          <h3 class="sol-title">{item.title}</h3>
+          <p class="sol-text">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="sol-foot">
+      <p class="sol-note">{t.note}</p>
+      <a class="link-line" href={solutionsHref}>
+        {t.cta}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sol-grid {
+    display: grid;
+    gap: clamp(2.5rem, 4vw, 3.25rem) var(--col-gap);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 40rem) {
+    .sol-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .sol-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .sol-visual {
+    margin-bottom: 1.25rem;
+  }
+  .sol-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-text-muted);
+  }
+  .sol-chip::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--c-text-muted);
+    transform: rotate(45deg);
+  }
+  .sol-title {
+    margin-top: 0.75rem;
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    font-stretch: 110%;
+  }
+  .sol-text {
+    margin-top: 0.5rem;
+    max-width: 42ch;
+    color: var(--c-text-muted);
+  }
+  .sol-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-top: clamp(3rem, 5vw, 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .sol-note {
+    max-width: 60ch;
+    font-size: 0.875rem;
+    color: var(--c-text-muted);
+  }
+</style>
