@@ -2,21 +2,22 @@
 
 The site is a static build: `npm run build` → `dist/`. Netlify serves it and applies `netlify.toml` (build settings, redirects, security headers) and Netlify Forms. No functions, edge functions, adapters or build plugins are used.
 
-> **Not deployed yet.** Nothing in this repository has been deployed by the development team. Production behaviour (headers, redirects, 404 rewrites, form delivery) has been tested locally only. See §6.
+> **Status as of 07/12/2026.** Netlify project `valorem-systems`; production domain `https://www.valorem.systems`. The project is **not linked to the GitHub repository**: production deploys so far were uploads made by the development team, and a push does not deploy. To deploy on every push, link the repository (§2, step 1). Form delivery to the owner has not been tested yet (§6).
 
 Links were checked against a web search index as of 06/12/2026. The pages themselves could not be opened from the development environment. Netlify renames dashboard menus from time to time, so if a label below differs, follow the linked page.
 
 ## 1. What `netlify.toml` already configures
 
-| Setting                  | Value                                                                                                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build command            | `npm run build`                                                                                                                                                |
-| Publish directory        | `dist`                                                                                                                                                         |
-| Node.js                  | `NODE_VERSION = "22.23.5"` (same as `.nvmrc`; Astro 7.4 requires ≥ 22.23.4)                                                                                    |
-| Root redirect            | `/` → `/en/`, 301, forced (because `/index.html` exists as a fallback)                                                                                         |
-| Localized 404 pages      | `/en/*`, `/es/*`, `/pt/*` → `/<locale>/404/` with status 404, only when no file matches                                                                        |
-| Security headers on `/*` | CSP, HSTS (1 year), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. See `docs/SECURITY.md` |
-| Cache on `/_astro/*`     | `public, max-age=31536000, immutable` (file names contain a content hash)                                                                                      |
+| Setting                  | Value                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build command            | `npm run build`                                                                                                                                                             |
+| Publish directory        | `dist`                                                                                                                                                                      |
+| Node.js                  | `NODE_VERSION = "22.23.5"` (same as `.nvmrc`; Astro 7.4 requires ≥ 22.23.4)                                                                                                 |
+| Default-address redirect | `https://valorem-systems.netlify.app/*` → `https://www.valorem.systems/:splat`, 301, forced. Deploy previews and branch deploys use other host names and are not redirected |
+| Root redirect            | `/` → `/en/`, 301, forced (because `/index.html` exists as a fallback)                                                                                                      |
+| Localized 404 pages      | `/en/*`, `/es/*`, `/pt/*` → `/<locale>/404/` with status 404, only when no file matches                                                                                     |
+| Security headers on `/*` | CSP, HSTS (1 year), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`. See `docs/SECURITY.md`              |
+| Cache on `/_astro/*`     | `public, max-age=31536000, immutable` (file names contain a content hash)                                                                                                   |
 
 Settings in `netlify.toml` override the Netlify UI. `[[headers]]` and `[[redirects]]` apply to every deploy context: production, deploy previews and branch deploys. Reference: [File-based configuration](https://docs.netlify.com/build/configure-builds/file-based-configuration/), [Redirects and rewrites](https://docs.netlify.com/manage/routing/redirects/overview/), [Custom headers](https://docs.netlify.com/manage/routing/headers/), [Manage build dependencies](https://docs.netlify.com/build/configure-builds/manage-dependencies/).
 
@@ -35,7 +36,7 @@ Netlify also reads `.nvmrc`. Both files say 22.23.5, and the dist test fails if 
 
 | Variable       | Required    | Set where                                         | Purpose                                                                                                                                                                                                                                      |
 | -------------- | ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`     | Recommended | Netlify UI → environment variables (Builds scope) | Public origin for canonical URLs, hreflang, Open Graph, JSON-LD, sitemap and robots. Not a secret.                                                                                                                                           |
+| `SITE_URL`     | Recommended | Netlify UI → environment variables (Builds scope) | Public origin for canonical URLs, hreflang, Open Graph, JSON-LD, sitemap and robots. Not a secret. Set to `https://www.valorem.systems` for all deploy contexts (07/12/2026).                                                                |
 | `URL`          | Automatic   | Set by Netlify (read-only)                        | Used when `SITE_URL` is empty. It holds the project's main address (the custom domain once set, otherwise `*.netlify.app`). Reference: [Build environment variables](https://docs.netlify.com/build/configure-builds/environment-variables/) |
 | `CONTEXT`      | Automatic   | Set by Netlify (read-only)                        | `robots.txt` allows indexing only when `CONTEXT` is `production` (or unset, for local builds). Deploy previews and branch deploys get `Disallow: /`.                                                                                         |
 | `NODE_VERSION` | Set         | `netlify.toml`                                    | Node.js version for the build.                                                                                                                                                                                                               |
@@ -64,12 +65,12 @@ Options:
 
 ## 6. Verification after each production deploy
 
-Replace `https://www.example.com` with the real origin.
+The production origin is `https://www.valorem.systems` (the Netlify primary domain, and the value of `SITE_URL`).
 
 Headers on a page:
 
 ```bash
-curl -sI https://www.example.com/en/
+curl -sI https://www.valorem.systems/en/
 ```
 
 Expected: `200`, `content-security-policy: default-src 'self'; …`, `strict-transport-security: max-age=31536000`, `x-frame-options: DENY`, `x-content-type-options: nosniff`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy`.
@@ -77,15 +78,24 @@ Expected: `200`, `content-security-policy: default-src 'self'; …`, `strict-tra
 Root redirect:
 
 ```bash
-curl -sI https://www.example.com/
+curl -sI https://www.valorem.systems/
 ```
 
 Expected: `301` with `location: /en/` (or the absolute URL).
 
+Netlify's default address and the apex domain:
+
+```bash
+curl -sI https://valorem-systems.netlify.app/en/about/
+curl -sI https://valorem.systems/en/about/
+```
+
+Expected: `301` with `location: https://www.valorem.systems/en/about/` for both. The first comes from `netlify.toml`, the second from Netlify's primary-domain setting.
+
 Localized 404:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://www.example.com/es/no-existe/
+curl -s -o /dev/null -w '%{http_code}\n' https://www.valorem.systems/es/no-existe/
 ```
 
 Expected: `404`. In a browser, the page is the Spanish 404 page.
@@ -93,7 +103,7 @@ Expected: `404`. In a browser, the page is the Spanish 404 page.
 Fingerprinted assets are cached for a year:
 
 ```bash
-curl -sI "https://www.example.com$(curl -s https://www.example.com/en/ | grep -o '/_astro/[^"]*\.css' | head -1)"
+curl -sI "https://www.valorem.systems$(curl -s https://www.valorem.systems/en/ | grep -o '/_astro/[^"]*\.css' | head -1)"
 ```
 
 Expected: `cache-control: public, max-age=31536000, immutable`.
@@ -101,7 +111,7 @@ Expected: `cache-control: public, max-age=31536000, immutable`.
 robots.txt in production:
 
 ```bash
-curl -s https://www.example.com/robots.txt
+curl -s https://www.valorem.systems/robots.txt
 ```
 
 Expected: `Allow: /` and the `Sitemap:` line with the production origin.
@@ -117,6 +127,8 @@ Then in a browser:
 
 Deploys are atomic. To go back, open **Deploys**, select an earlier successful deploy and choose **Publish deploy**. With auto-publishing on, the next Git-triggered production deploy replaces the rolled-back version, so revert the faulty commit as well. Reference: [Manage deploys](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/).
 
-## 8. Before launch: indexing of the `netlify.app` address
+## 8. Indexing
 
-The production context allows indexing. If the production deploy goes live on `*.netlify.app` before the content is approved, search engines may index it. Owner decision: either (a) connect the custom domain and approve the content before the first production deploy, or (b) protect the project until launch (password protection depends on the Netlify plan).
+The production context allows indexing. `valorem-systems.netlify.app` redirects to the production domain (301, `netlify.toml`), so visitors and search engines are sent to one address.
+
+The production domain itself is indexable. The content is still pending the owner's approval (`docs/LAUNCH-CHECKLIST.md` §2), and the legal pages are drafts. Keeping it out of search results until approval is an owner decision. The options are a temporary `noindex`, which needs a code change and a redeploy, or password protection, which depends on the Netlify plan.

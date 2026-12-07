@@ -18,6 +18,17 @@
 # Redirects (first match wins)
 # ---------------------------------------------------------------------------
 
+# Netlify's default address → the production domain, so visitors and search engines
+# use one address. The rule matches this exact host only: deploy previews, branch
+# deploys and permalinks (<prefix>--valorem-systems.netlify.app) are not redirected.
+# It comes first so that every path, the root included, reaches the production
+# domain in one hop.
+[[redirects]]
+  from = "https://valorem-systems.netlify.app/*"
+  to = "https://www.valorem.systems/:splat"
+  status = 301
+  force = true
+
 # Root → default language. `force` is required because /index.html exists
 # (a meta-refresh fallback for hosts without redirect rules). No geo or
 # Accept-Language detection: visitors choose their language.
